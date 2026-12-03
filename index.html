@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passarinhadas · Agenda e registros</title>
+<style>
+:root{--bg:#fbf9f5;--card:#fff;--tx:#2d3825;--mut:#724f34;--line:#e9dec9;--pri:#53683f;--ptx:#fff;--acc:#ba8e56;--soft:#f5f0e6;--ok:#2f7d4f;--bad:#b3392f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b2116;--card:#252d1e;--tx:#e7ece0;--mut:#c8a777;--line:#3a4530;--pri:#8ba272;--ptx:#16200f;--acc:#c8a777;--soft:#2d3825;--ok:#6fbf8b;--bad:#e8837a}}
+:root[data-theme="dark"]{--bg:#1b2116;--card:#252d1e;--tx:#e7ece0;--mut:#c8a777;--line:#3a4530;--pri:#8ba272;--ptx:#16200f;--acc:#c8a777;--soft:#2d3825;--ok:#6fbf8b;--bad:#e8837a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:760px;margin:0 auto;padding:14px}
+h1{font:700 22px Georgia,serif;margin:0}
+h2{font:700 16px Georgia,serif;margin:0 0 10px}
+.sub{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+label{display:block;font-size:12px;font-weight:600;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--tx);padding:8px 12px}
+.pri{background:var(--pri);color:var(--ptx);border-color:var(--pri);font-weight:600}
+.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1;font-weight:600;padding:8px 4px;font-size:13px}.tabs .on{background:var(--pri);color:var(--ptx)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:20px}.stats span{font-size:11px;color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--soft)}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.hide{display:none}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+.months button{padding:8px 0;font-size:13px;text-align:center}.months .on{background:var(--pri);color:var(--ptx)}
+.months small{display:block;font-size:10px;opacity:.8}
+.sp{padding:9px 0;border-top:1px solid var(--line)}.sp:first-of-type{border-top:0}
+.sp i{color:var(--mut);font-size:13px}
+.trip h3{margin:0 0 4px;font-size:15px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.acts button,.acts a{font-size:12px;padding:6px 10px}
+a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--tx);text-decoration:none}
+#msg{font-size:13px;color:var(--bad);margin-top:8px}
+.past{opacity:.7}
+.header{display:flex;align-items:center;gap:12px;margin:6px 0 2px}.mark{width:44px;height:44px;display:grid;place-items:center;background:var(--pri);color:var(--ptx);border-radius:15px;font-size:23px;box-shadow:0 5px 16px #26371d20}.notice{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--mut)}.photo-preview{display:flex;align-items:center;gap:10px;margin-top:8px}.photo-preview img{width:86px;height:68px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}.obs-photo{display:block;max-width:220px;max-height:180px;object-fit:cover;border-radius:10px;margin:8px 0;border:1px solid var(--line)}.maplink{color:var(--pri);font-weight:600}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.filebox{padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--bg)}.soft-alert{padding:10px 12px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0;color:var(--mut);font-size:12px;margin:10px 0}.tabs{overflow-x:auto}.tabs button{min-width:78px}.local-tag{display:inline-block;padding:2px 7px;border-radius:99px;background:var(--soft);font-size:11px;color:var(--mut)}@media(max-width:520px){.w{padding:12px}.stats{gap:5px}.stats div{padding:8px 3px}.stats b{font-size:18px}.tabs button{font-size:12px}.header h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="w">
+  <header class="header"><div class="mark" aria-hidden="true">🐦</div><div><h1>Passarinhadas</h1><div class="sub">Agenda de campo · observações de aves</div></div></header>
+  <div class="notice">Os dados ficam neste navegador/dispositivo. Use <b>Importar / backup</b> para trazer registros do eBird e guardar uma cópia de segurança.</div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="row">
+      <div><label for="uf">Estado</label><select id="uf"></select></div>
+      <div style="flex-grow:2"><label for="mun">Município</label><input id="mun" list="muns" placeholder="Digite o município" autocomplete="off"><datalist id="muns"></datalist></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div><b id="s1">0</b><span>Próximas saídas</span></div>
+    <div><b id="s2">0</b><span>Neste mês</span></div>
+    <div><b id="s3">0</b><span>Espécies registradas</span></div>
+  </div>
+
+  <div class="tabs">
+    <button id="t-ag" class="on" onclick="tab('ag')">Agenda</button>
+    <button id="t-mi" onclick="tab('mi')">Migração</button>
+    <button id="t-re" onclick="tab('re')">Residentes</button>
+    <button id="t-li" onclick="tab('li')">Minha lista</button>
+    <button id="t-eb" onclick="tab('eb')">Importar / backup</button>
+  </div>
+
+  <section id="ag">
+    <div class="card">
+      <h2 id="ft">Nova passarinhada</h2>
+      <form id="f" onsubmit="save(event)">
+        <input type="hidden" id="id">
+        <div class="row">
+          <div><label for="tipo">Tipo</label><select id="tipo" onchange="tipoChg()"><option>Cliente</option><option>Pessoal</option></select></div>
+          <div><label for="d">Data *</label><input type="date" id="d" required oninput="renderSug()"></div>
+          <div><label for="h">Horário *</label><input type="time" id="h" value="05:30" required></div>
+        </div>
+        <div id="cli">
+          <div class="row">
+            <div><label for="cn">Cliente</label><input id="cn" placeholder="Nome"></div>
+            <div><label for="tel">WhatsApp</label><input id="tel" inputmode="tel" placeholder="(95) 9 0000-0000"></div>
+          </div>
+          <div class="row">
+            <div><label for="pp">Pessoas</label><input type="number" id="pp" min="1" value="1"></div>
+            
+          </div>
+        </div>
+        <label for="lc">Ponto / local</label>
+        <input id="lc" placeholder="Ex.: margem do lago, trilha da mata ciliar">
+        <div class="row">
+          <div><label for="tla">Latitude do ponto (opcional)</label><input id="tla" inputmode="decimal" placeholder="2.8235"></div>
+          <div><label for="tlo">Longitude do ponto (opcional)</label><input id="tlo" inputmode="decimal" placeholder="-60.6758"></div>
+        </div>
+        <div class="acts" style="margin-top:4px"><button type="button" onclick="gpsTrip(this)">Usar GPS para o ponto</button></div>
+        <label for="al">Aves-alvo</label>
+        <input id="al" placeholder="Separe por vírgula">
+        <div class="sub" style="margin-top:6px">Migrantes do mês da saída (toque para adicionar):</div>
+        <div class="chips" id="sug"></div>
+        <label for="st">Status</label>
+        <select id="st"><option>Agendada</option><option>Concluída</option><option>Cancelada</option></select>
+        <label for="nt">Notas</label>
+        <textarea id="nt" rows="2" placeholder="Ponto de encontro, equipamento, observações"></textarea>
+        <div class="acts"><button class="pri" type="submit" id="sb">Salvar</button><button type="button" id="cx" class="hide" onclick="clr()">Cancelar edição</button></div>
+        <div id="msg"></div>
+      </form>
+    </div>
+    <div class="row" style="align-items:center;margin-bottom:10px">
+      <h2 style="margin:0;flex:2">Saídas</h2>
+      <select id="flt" onchange="lim=40;render()"><option value="prox">Próximas</option><option value="all">Todas</option><option value="Concluída">Concluídas</option><option value="Cancelada">Canceladas</option></select>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="eb" class="hide">
+    <div class="card">
+      <h2>Importar registros do eBird</h2>
+      <p class="sub">Selecione o arquivo CSV exportado da sua conta eBird. As observações serão agrupadas por data e checklist/local, preservando espécie, quantidade, coordenadas e comentários disponíveis.</p>
+      <div class="filebox"><label for="ebfile">Arquivo CSV/TXT do eBird</label><input id="ebfile" type="file" accept=".csv,.txt,text/csv,text/plain"><div class="toolbar"><button class="pri" type="button" onclick="importEbirdFile()">Importar arquivo</button></div></div>
+      <div id="ebmsg" class="sub" style="margin-top:8px" aria-live="polite"></div>
+      <div class="soft-alert">O eBird normalmente não inclui os arquivos originais das fotos no CSV. Quando a coluna de mídia estiver presente, ela será marcada como mídia registrada, mas a imagem precisa ser anexada manualmente à observação.</div>
+    </div>
+    <div class="card">
+      <h2>Backup e restauração</h2>
+      <p class="sub">O backup JSON inclui saídas, observações, configurações e fotos anexadas. Guarde o arquivo fora do navegador para não perder os dados.</p>
+      <div class="toolbar"><button class="pri" type="button" onclick="exportBackup()">Baixar backup completo</button><button type="button" onclick="exportObservationsCSV()">Exportar observações CSV</button></div>
+      <label for="backupfile">Restaurar backup JSON</label><input id="backupfile" type="file" accept=".json,application/json">
+      <label style="display:flex;align-items:center;gap:7px"><input id="replaceBackup" type="checkbox" style="width:auto"> Substituir os dados locais ao restaurar</label>
+      <div class="toolbar"><button type="button" onclick="importBackup()">Restaurar backup</button></div>
+      <div id="bkmsg" class="sub" style="margin-top:8px" aria-live="polite"></div>
+    </div>
+    <p class="sub">Aplicativo offline-first: a sincronização entre dispositivos e a consulta automática à API do eBird não estão ativadas nesta versão.</p>
+  </section>
+
+  <section id="mi" class="hide">
+    <div class="months" id="ms"></div>
+    <div class="card" id="mv"></div>
+    <p class="sub">Padrão geral de migrantes neárticos (do Hemisfério Norte) e austrais (marcados, vindos do sul) no norte da América do Sul. Ida e volta indicam o sentido do movimento, sul ou norte. Datas variam por ano e por local: confirme com registros recentes (WikiAves, eBird) antes de vender uma saída por uma espécie específica.</p>
+  </section>
+
+  <section id="re" class="hide">
+    <div class="card"><input id="q" placeholder="Buscar por nome, inglês ou científico" oninput="renderRes()"><div id="rv" style="margin-top:8px"></div></div>
+    <p class="sub">Residentes, espécies do lavrado/Escudo das Guianas e ocorrências regionais cujo movimento ainda não está definido. A presença varia por município e época do ano.</p>
+  </section>
+
+  <section id="li" class="hide">
+  <div class="card">
+    <h2>Registrar uma ave</h2>
+    <p class="sub">Digite para ver sugestões do catálogo ou escreva manualmente o nome da ave. O registro pode ser vinculado a uma passarinhada existente ou iniciar uma saída pessoal.</p>
+    <label for="q-trip">Passarinhada</label>
+    <select id="q-trip" onchange="quickTripChange()"></select>
+    <div id="q-new-fields">
+      <div class="row">
+        <div><label for="q-date">Data da passarinhada</label><input id="q-date" type="date"></div>
+        <div><label for="q-time">Horário</label><input id="q-time" type="time"></div>
+      </div>
+      <label for="q-local">Local da passarinhada</label>
+      <input id="q-local" placeholder="Ex.: Parque Anauá, Boa Vista">
+    </div>
+    <div class="row">
+      <div style="flex-grow:2"><label for="q-sp">Ave observada</label><input id="q-sp" list="spl" autocomplete="off" placeholder="Digite um nome ou escolha uma sugestão"></div>
+      <div><label for="q-n">Quantidade</label><input id="q-n" type="number" min="1" value="1"></div>
+    </div>
+    <label>Localização do avistamento</label>
+    <div class="row">
+      <div><label for="q-la">Latitude</label><input id="q-la" inputmode="decimal" placeholder="Ex.: 2.8235"></div>
+      <div><label for="q-lo">Longitude</label><input id="q-lo" inputmode="decimal" placeholder="Ex.: -60.6753"></div>
+    </div>
+    <div class="acts"><button type="button" onclick="gpsQuick(this)">Marcar com GPS</button></div>
+    <label for="q-photo">Foto da ave (opcional)</label><input id="q-photo" type="file" accept="image/*" capture="environment">
+    <label for="q-note">Observações (opcional)</label><input id="q-note" placeholder="Comportamento, habitat ou outras notas">
+    <div class="acts"><button id="q-save" type="button" class="pri" onclick="saveQuickObs()">Salvar observação</button></div>
+    <div id="q-msg" class="sub" role="status" aria-live="polite"></div>
+  </div>
+  <div class="card"><div id="lv"></div></div>
+  <datalist id="spl"></datalist>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
+const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+// [nome, científico, habitat, meses de ida (rumo ao sul), meses de volta (rumo ao norte)]
+const AVES=[
+["Maçarico-de-peito-riscado","Calidris melanotos","Campos alagados e margens lodosas",[8,9,10,11],[3,4,5]],
+["Maçarico-acanelado","Calidris subruficollis","Campos abertos de capim baixo",[9,10,11],[2,3,4]],
+["Maçarico-solitário","Tringa solitaria","Poças, igarapés e bordas alagadas",[8,9,10],[3,4,5]],
+["Maçarico-de-perna-amarela","Tringa flavipes","Lagos e várzeas",[8,9,10,11],[3,4,5]],
+["Maçarico-pintado","Actitis macularius","Margens de rios e lagos",[8,9,10,11],[3,4,5]],
+["Maçarico-de-sobre-branco","Calidris fuscicollis","Margens lodosas e praias",[9,10,11],[3,4,5]],
+["Batuiruçu","Pluvialis dominica","Campos abertos e margens",[9,10,11],[3,4,5]],
+["Batuíra-bicuda","Charadrius semipalmatus","Praias fluviais e bancos de areia",[8,9,10,11],[3,4,5]],
+["Falcão-peregrino","Falco peregrinus","Lagos e campos com aves em bando",[9,10,11],[3,4]],
+["Águia-pescadora","Pandion haliaetus","Rios e lagos grandes",[9,10,11],[3,4,5]],
+["Bacurau-norte-americano","Chordeiles minor","Céu aberto ao entardecer",[9,10,11],[3,4,5]],
+["Andorinha-de-bando","Hirundo rustica","Campos e fios sobre áreas abertas",[9,10,11],[3,4]],
+["Triste-pia","Dolichonyx oryzivorus","Campos e arrozais",[9,10,11],[3,4]],
+["Sabiá-norte-americano","Catharus ustulatus","Sub-bosque de mata",[10,11],[3,4]],
+["Maçarico-grande-de-perna-amarela","Tringa melanoleuca","Lagos, várzeas e poças rasas",[8,9,10,11],[3,4,5]],
+["Maçarico-do-campo","Bartramia longicauda","Campos abertos de capim baixo",[8,9,10,11],[2,3,4]],
+["Marreca-de-asa-azul","Spatula discors","Lagos e várzeas",[10,11],[3,4]],
+["Andorinha-azul","Progne subis","Céu aberto sobre campos e lagos",[8,9,10],[1,2,3,4]],
+["Andorinha-do-barranco","Riparia riparia","Rios, lagos e barrancos",[9,10,11],[3,4]],
+["Andorinha-de-dorso-acanelado","Petrochelidon pyrrhonota","Campos e lagos, em bandos",[9,10,11],[3,4]],
+["Suiriri-valente","Tyrannus tyrannus","Bordas de mata e árvores isoladas",[8,9,10],[3,4,5]],
+["Piuí-boreal","Contopus virens","Dossel e bordas de mata",[9,10,11],[4,5]],
+["Tesourinha","Tyrannus savana","Campos com árvores e cercas",[8,9,10],[3,4,5,6,7],1],
+["Peitica","Empidonomus varius","Bordas de mata e ilhas de mata",[8,9],[3,4,5,6,7],1],
+["Guaracava-de-crista-branca","Elaenia chilensis","Bordas de mata e arbustos frutíferos",[8,9,10],[4,5,6,7],1],
+["Andorinha-do-campo","Progne tapera","Campos abertos e áreas urbanas",[8,9,10],[3,4,5,6,7],1],
+["Mariquita-de-perna-clara","Setophaga striata","Dossel e bordas de mata",[9,10,11],[3,4,5]],
+["Mariquita-amarela","Setophaga petechia","Bordas de mata e vegetação ribeirinha",[9,10,11],[3,4,5]],
+["Mariquita-de-rabo-vermelho","Setophaga ruticilla","Sub-bosque e bordas de mata",[9,10,11],[3,4]],
+["Mariquita-boreal","Parkesia noveboracensis","Margens sombreadas de igarapés e poças",[8,9,10],[3,4]],
+["Papa-lagarta-de-asa-vermelha","Coccyzus americanus","Florestas de terra firme e ribeirinhas; registro neártico em Maracá em novembro",[11],[],2,"https://ppbio.inpa.gov.br/sites/default/files/Livro_Aves_migratorias_nearticas_no_brasil_Conservation_International.pdf"]
+];
+const EN={"Calidris melanotos":"Pectoral Sandpiper","Calidris subruficollis":"Buff-breasted Sandpiper","Tringa solitaria":"Solitary Sandpiper","Tringa flavipes":"Lesser Yellowlegs","Actitis macularius":"Spotted Sandpiper","Calidris fuscicollis":"White-rumped Sandpiper","Pluvialis dominica":"American Golden-Plover","Charadrius semipalmatus":"Semipalmated Plover","Falco peregrinus":"Peregrine Falcon","Pandion haliaetus":"Osprey","Chordeiles minor":"Common Nighthawk","Coccyzus americanus":"Yellow-billed Cuckoo","Hirundo rustica":"Barn Swallow","Dolichonyx oryzivorus":"Bobolink","Catharus ustulatus":"Swainson’s Thrush","Tringa melanoleuca":"Greater Yellowlegs","Bartramia longicauda":"Upland Sandpiper","Spatula discors":"Blue-winged Teal","Progne subis":"Purple Martin","Riparia riparia":"Bank Swallow","Petrochelidon pyrrhonota":"American Cliff Swallow","Tyrannus tyrannus":"Eastern Kingbird","Contopus virens":"Eastern Wood-Pewee","Tyrannus savana":"Fork-tailed Flycatcher","Empidonomus varius":"Variegated Flycatcher","Elaenia chilensis":"Chilean Elaenia","Progne tapera":"Brown-chested Martin","Setophaga striata":"Blackpoll Warbler","Setophaga petechia":"Yellow Warbler","Setophaga ruticilla":"American Redstart","Parkesia noveboracensis":"Northern Waterthrush"};
+// [nome, científico, inglês, habitat, 1 = endêmica/especialidade do lavrado e Escudo das Guianas]
+const RES=[
+["Jandaia-amarela","Aratinga solstitialis","Sun Parakeet","Bordas e ilhas de mata, buritizais",1],
+["Maria-de-olho-claro","Atalotriccus pilaris","Pale-eyed Pygmy-Tyrant","Mata ciliar e ilhas de mata",1],
+["Pato-corredor","Neochen jubata","Orinoco Goose","Praias e barrancos fluviais",1],
+["Uru-do-campo","Colinus cristatus","Crested Bobwhite","Lavrado aberto",1],
+["Beija-flor-vermelho","Chrysolampis mosquitus","Ruby-topaz Hummingbird","Bordas de mata e jardins",1],
+["Caminheiro-zumbidor","Anthus lutescens","Yellowish Pipit","Lavrado aberto, capim baixo",0],
+["Batuíra-de-esporão","Vanellus cayanus","Pied Lapwing","Praias arenosas e margens",0],
+["Batuíra-de-coleira","Charadrius collaris","Collared Plover","Bancos de areia e margens secas",0],
+["João-de-barba-grisalha","Synallaxis kollari","Hoary-throated Spinetail","Mata de galeria, sub-bosque denso com cipós (ameaçada)",1],
+["Tétéu-da-savana","Burhinus bistriatus","Double-striped Thick-knee","Lavrado aberto, ao entardecer e à noite",0],
+["Gaturamo-capim","Euphonia finschi","Finsch’s Euphonia","Bordas de mata e ilhas de mata",0],
+["Uí-pi","Synallaxis albescens","Pale-breasted Spinetail","Moitas e arbustos do lavrado",0],
+["Fim-fim","Euphonia chlorotica","Purple-throated Euphonia","Espécie de habitats variados; na Amazônia, margens de rios e matas de galeria",0,"Residente; ocorrência em Roraima documentada",["https://ebird.org/species/puteup1/BR-RR","http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467","https://www.wikiaves.com.br/wiki/fim-fim"],"Ocorrência documentada em Roraima no eBird e no WikiAves."],
+["Marreca-cabocla","Dendrocygna autumnalis","Black-bellied Whistling-Duck","Lagos, várzeas e buritizais",0],
+["Tuiuiú","Jabiru mycteria","Jabiru","Lagos e várzeas",0],
+["Cabeça-seca","Mycteria americana","Wood Stork","Lagos e várzeas",0],
+["Colhereiro","Platalea ajaja","Roseate Spoonbill","Lagos rasos e várzeas",0],
+["Garça-branca-grande","Ardea alba","Great Egret","Lagos e margens",0],
+["Jaçanã","Jacana jacana","Wattled Jacana","Lagos com vegetação flutuante",0],
+["Quero-quero","Vanellus chilensis","Southern Lapwing","Campos abertos",0],
+["Gavião-de-rabo-branco","Geranoaetus albicaudatus","White-tailed Hawk","Lavrado aberto",0],
+["Gavião-carijó","Rupornis magnirostris","Roadside Hawk","Bordas de mata e áreas abertas",0],
+["Carcará","Caracara plancus","Southern Crested Caracara","Campos e estradas",0],
+["Coruja-buraqueira","Athene cunicularia","Burrowing Owl","Campos abertos, cupinzeiros",0],
+["Pica-pau-do-campo","Colaptes campestris","Campo Flicker","Lavrado aberto",0],
+["Sabiá-do-campo","Mimus saturninus","Chalk-browed Mockingbird","Campos e bordas",0],
+["Canário-da-terra","Sicalis flaveola","Saffron Finch","Campos e áreas abertas",0],
+["Arara-vermelha-grande","Ara chloropterus","Red-and-green Macaw","Mata e bordas de mata",0],
+["Tucano-de-papo-branco","Ramphastos tucanus","White-throated Toucan","Mata e bordas de mata",0],
+["Saci","Tapera naevia","Striped Cuckoo","Lavrado com moitas, capoeiras e bordas de mata",0,"Residente na lista regional das savanas",["http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467","https://www.wikiaves.com.br/wiki/saci","https://ebird.org/species/strcuc1/BR-RR"],""],
+["Papa-moscas-canela","Polystictus pectoralis","Bearded Tachuri","Lavrado com capim alto em touceiras; ambientes sazonalmente inundados",0,"Residente nas savanas de Roraima segundo a lista regional",["http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467","https://www.cambridge.org/core/journals/bird-conservation-international/article/distribution-and-conservation-status-of-the-bearded-tachuri-polystictus-pectoralis/A3BF90C9C7A0F6C569CC3A40F329661E"],"O padrão migratório de populações austrais não deve ser aplicado automaticamente à população do lavrado."],
+["Bicudinho","Sporophila crassirostris","Large-billed Seed-Finch","Campina, áreas úmidas abertas e vegetação ripária",0,"Ocorrência em RR confirmada; movimento sazonal local não estabelecido",["https://www.wikiaves.com.br/especies.php?t=e&e=RR","https://www.revbrasilornitol.com.br/BJO/article/view/5707"],"Há registro fotográfico em Mucajaí e registro publicado no Parque Nacional do Viruá; não inferir sazonalidade a partir de observações pontuais."],
+["Choca-de-Roraima","Thamnophilus insignis","Roraiman Antshrike","Sub-bosque de floresta úmida montana nos tepuis, em geral acima de 1.000 m",1,"Residente; restrita a ambientes de altitude no extremo norte",["https://www.wikiaves.com.br/wiki/choca-de-roraima","https://birdsoftheworld.org/bow/species/stbant1/cur/introduction?lang=pt_BR","https://avibase.bsc-eoc.org/checklist.jsp?region=brrr&list=howardmoore"],"Especialidade de altitude; não é esperado no lavrado de baixa altitude."],
+["Choca-de-crista-preta","Sakesphorus canadensis","Black-crested Antshrike","Bordas de mata, capoeiras e savana arborizada",0,"Residente na lista regional das savanas",["http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467"],"Espécie do grupo das chocas com registro regional."],
+["Choca-barrada","Thamnophilus doliatus","Barred Antshrike","Bordas de mata, capoeiras e áreas arbustivas",0,"Residente na lista regional das savanas",["http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467"],"Espécie do grupo das chocas com registro regional."],
+["Choca-bate-cabo","Thamnophilus punctatus","Mouse-colored Antshrike","Bordas de mata, capoeiras e savana arborizada",0,"Residente na lista regional das savanas",["http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467"],"Espécie do grupo das chocas com registro regional."],
+["Choró-boi","Taraba major","Great Antshrike","Sub-bosque, capoeiras e bordas de mata",0,"Residente na lista regional das savanas",["http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467"],"Incluído entre as espécies locais afins ao grupo de chocas e papa-formigas."],
+["Papa-formiga-pardo","Formicivora grisea","White-fringed Antwren","Arbustos, capoeiras e savana com vegetação baixa",0,"Residente na lista regional das savanas",["http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467","https://ebird.org/region/BR-RR-005/illustrated-checklist"],"Espécie de Thamnophilidae; nome popular não implica que todos os papa-formigas sejam a mesma espécie."],
+["Formigueiro-de-Roraima","Myrmelastes saturatus","Roraiman Antbird","Sub-bosque úmido de tepuis e florestas de encosta, aproximadamente 500–1.800 m",1,"Residente provável; ocorrência documentada no extremo norte",["https://www.wikiaves.com.br/wiki/formigueiro-de-roraima","https://birdsoftheworld.org/bow/species/rorant2/cur/introduction?lang=pt_BR","https://ebird.org/checklist/S166666574"],"É distinto da choca-de-Roraima (Thamnophilus insignis), apesar da semelhança dos nomes geográficos."],
+["Chorozinho-de-Roraima","Herpsilochmus roraimae","Roraiman Antwren","Dossel de florestas de sopé e encostas dos tepuis",1,"Residente; registros em Uiramutã",["https://www.wikiaves.com.br/wiki/chorozinho-de-roraima","https://ebird.org/checklist/S166666574"],"Especialidade das terras altas do extremo norte; não é uma choca nem um papa-formiga do gênero Formicivora."],
+["Chororó-do-Rio-Branco","Cercomacra carbonaria","Rio Branco Antbird","Matas de galeria densas e florestas de ilhas fluviais do médio Rio Branco",1,"Residente; distribuição ribeirinha em Roraima",["https://www.wikiaves.com.br/wiki/chororo-do-rio-branco","https://birdsoftheworld.org/bow/species/ribant1/cur/introduction"],"Espécie de distribuição local associada ao sistema do Rio Branco."],
+["Curica","Amazona amazonica","Orange-winged Amazon","Várzeas, matas de galeria, bordas florestais e savanas arborizadas",0,"Residente na lista regional; registros em Maracá e Viruá",["https://ebird.org/hotspot/L8494113/illustrated-checklist","https://fieldguides.com/triplists/ror18p.html","http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467"],"‘Curica’ também aparece como nome alternativo de outros papagaios em algumas fontes; confirme pelo nome científico."],
+["Papagaio-campeiro","Amazona ochrocephala","Yellow-crowned Amazon","Florestas úmidas, mata de galeria, buritizais e áreas alagadas",0,"Residente; registros regionais ao longo do ano",["https://ebird.org/species/ywcpar/BR-RR","https://www.wikiaves.com.br/wiki/papagaio-campeiro","http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467"],"Confirmado na sua lista eBird e em registros regionais."],
+["Papagaio-moleiro","Amazona farinosa","Mealy Amazon","Floresta úmida densa de terras baixas",0,"Residente; ocorrência documentada em Maracá",["https://ebird.org/species/meapar/BR-RR","https://ebird.org/hotspot/L8494113/illustrated-checklist","https://www.wikiaves.com.br/wiki/papagaio-moleiro"],"Nome ‘curica’ pode aparecer como variante regional; use o científico para desambiguar."],
+["Papagaio-da-várzea","Amazona festiva","Festive Amazon","Várzeas e florestas de terras baixas junto a rios e lagos",0,"Ocorrência documentada em lista de campo; status local a confirmar",["https://fieldguides.com/triplists/ror18p.html","https://www.wikiaves.com.br/wiki/papagaio-da-varzea"],"A lista de campo de Roraima registra contato auditivo; não é evidência de observação visual nem de frequência regular."],
+["Periquito-de-bochecha-parda","Eupsittula pertinax","Brown-throated Parakeet","Lavrado, buritizais, matas de galeria e áreas abertas arborizadas",1,"Residente; registros documentados em Roraima",["https://ebird.org/species/brtpar1/BR-RR-006","https://www.wikiaves.com.br/wiki/periquito-de-bochecha-parda","http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467"],"A espécie aparecia no artigo regional como Aratinga pertinax; o nome aceito usado aqui é Eupsittula pertinax."],
+["Periquito-santo","Forpus passerinus","Green-rumped Parrotlet","Áreas abertas e semiabertas, capoeiras e bordas de matas de galeria",0,"Residente; observações documentadas em Boa Vista",["https://www.wikiaves.com.br/wiki/periquito-santo","https://www.wikiaves.com.br/6426961","https://ebird.org/region/BR-RR/bird-list?yr=all"],""],
+["Maracanã-do-buriti","Orthopsittaca manilatus","Red-bellied Macaw","Buritizais e savanas com palmeiras",1,"Residente na lista regional das savanas",["http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467"],"Espécie característica de buritizais do norte amazônico."],
+["Maracanã-pequena","Diopsittaca nobilis","Red-shouldered Macaw","Savanas arborizadas, matas de galeria e áreas abertas",0,"Residente na lista regional das savanas",["http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467"],"Também incluída na sua lista WikiAves."],
+["Topetinho-de-leque-canela","Lophornis ornatus","Tufted Coquette","Bordas de floresta, capoeiras, jardins e árvores floridas",0,"Ocorrência documentada; movimento local não estabelecido",["https://www.wikiaves.com.br/wiki/topetinho-de-leque-canela","https://ebird.org/species/tufcoq1/BR-RR","http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467"],"A lista regional das savanas registra a espécie, sem atribuir código de permanência; sua lista WikiAves também a inclui."],
+["Topetinho-pavão","Lophornis pavoninus","Peacock Coquette","Florestas úmidas e arbustais de tepui em altitude",1,"Ocorrência documentada em Uiramutã; sazonalidade não definida",["https://ebird.org/species/peacoq1/BR-RR","https://www.wikiaves.com.br/wiki/topetinho-pavao"],"Espécie distinta do topetinho-de-leque-canela; restrita a ambientes montanos do extremo norte."],
+["Papa-lagarta-acanelado","Coccyzus melacoryphus","Dark-billed Cuckoo","Bosques, bordas de mata, vegetação secundária e mata ribeirinha",0,"Ocorrência em RR documentada; status sazonal local incerto",["https://ebird.org/species/dabcuc1/BR-RR","https://birdsoftheworld.org/bow/species/dabcuc1/cur/distribution"],"Consta do seu eBird; registros regionais confirmam a espécie, mas não estabelecem residência ou meses de passagem em Roraima."],
+["Papa-lagarta-de-Euler","Coccyzus euleri","Pearly-breasted Cuckoo","Florestas úmidas, matas de galeria e florestas secundárias",0,"Ocorrência documentada; movimentos locais não definidos",["https://boc-online.org/bulletins/downloads/BBOC1371-PDFa.pdf","https://ebird.org/species/pebcuc1/BR-RR"],"Há espécimes de Roraima em abril e outubro, incluindo indivíduos em condição reprodutiva; isso não basta para definir migração local."],
+["Jaó","Crypturellus undulatus","Undulated Tinamou","Matas de várzea e galeria, capoeirões, matas secas e bordas",0,"Residente; não migratório segundo a referência regional",["http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467","https://salve.icmbio.gov.br/salve/api/fichaHash/3136592b354b4b7666496a546b546d79374d624179673d3d","https://xeno-canto.org/461820"],"Sua lista WikiAves e registros locais complementam a referência regional."],
+["Garrincha-dos-lhanos","Campylorhynchus griseus","Bicolored Wren","Lavrado, savanas de terra firme e moitas arbustivas",1,"Residente; registro documentado em Roraima",["http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467","https://ebird.org/checklist/S406079207"],"Especialidade do lavrado; distinta de outras espécies chamadas garrincha."],
+["Gavião-belo","Busarellus nigricollis","Black-collared Hawk","Lagos, banhados, campos inundados e margens de rios",0,"Residente; pode realizar deslocamentos locais ligados ao nível da água",["https://www.wikiaves.com.br/wiki/gaviao-belo","https://ebird.org/region/BR-RR/illustrated-checklist","http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467"],"Há registros fotográficos em Amajari e observações estaduais."],
+["Pato-do-mato","Cairina moschata","Muscovy Duck","Rios, lagos, áreas alagadas e matas ribeirinhas",0,"Residente na lista regional das savanas",["http://www.revbrasilornitol.com.br/BJO/article/download/2903/pdf_467"],"Incluído também na sua lista pessoal da WikiAves."]
+];
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+let warned=false;
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(!warned){warned=true;alert("Não foi possível salvar: o armazenamento do navegador está cheio. Baixe um backup agora na aba Importar / backup.")}return false}};
+const sv=(k,v)=>{
+  if(k!=="bd_trips"||!photoDB)return lsSet(k,v);
+  kvReq("readwrite","trips",v).then(()=>{try{localStorage.removeItem("bd_trips")}catch(e){}}).catch(()=>lsSet(k,v));
+  return true;
+};
+let cfg=ld("bd_cfg",{uf:"RR",mun:""}), trips=ld("bd_trips",[]), selM=new Date().getMonth()+1;
+let lim=40,openId=null,lg={la:"",lo:""},photoDB=null,photoUrls=[],photoReady=null;
+const pad=n=>String(n).padStart(2,"0");
+const hoje=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const fmt=s=>s?s.split("-").reverse().join("/"):"";
+const brl=n=>"R$ "+Number(n||0).toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:2});
+
+const ENN={},CAT={};
+function coord(v){if(v==null||String(v).trim()==="")return"";const n=Number(String(v).trim().replace(",","."));return Number.isFinite(n)?String(n):""}
+function validCoords(la,lo){return la!==""&&lo!==""&&Math.abs(+la)<=90&&Math.abs(+lo)<=180}
+function coordsFromLocation(place){const m=String(place||"").match(/\(\s*(-?\d{1,3}(?:[.,]\d+)?)\s*,\s*(-?\d{1,3}(?:[.,]\d+)?)\s*\)/);if(!m)return{lat:"",lon:""};const lat=coord(m[1]),lon=coord(m[2]);return validCoords(lat,lon)?{lat,lon}:{lat:"",lon:""}}
+function initPhotoDB(){
+  if(!("indexedDB" in window))return Promise.reject(new Error("IndexedDB indisponível"));
+  return new Promise((resolve,reject)=>{const r=indexedDB.open("passarinhadas-media",2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("photos"))d.createObjectStore("photos");if(!d.objectStoreNames.contains("kv"))d.createObjectStore("kv")};r.onsuccess=()=>{photoDB=r.result;resolve(photoDB)};r.onerror=()=>reject(r.error||new Error("Falha ao abrir armazenamento"))})
+}
+function photoRequest(mode,id,value){return new Promise((resolve,reject)=>{if(!photoDB) return reject(new Error("Armazenamento de fotos indisponível"));const tx=photoDB.transaction("photos",mode),store=tx.objectStore("photos"),req=mode==="readonly"?store.get(id):mode==="readwrite"&&value!==undefined?store.put(value,id):store.delete(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error)})}
+function kvReq(mode,key,val){return new Promise((resolve,reject)=>{if(!photoDB)return reject(new Error("sem armazenamento"));const tx=photoDB.transaction("kv",mode),st=tx.objectStore("kv"),rq=mode==="readonly"?st.get(key):st.put(val,key);rq.onsuccess=()=>resolve(rq.result);rq.onerror=()=>reject(rq.error);tx.onabort=()=>reject(tx.error)})}
+const photoPut=(id,blob)=>photoRequest("readwrite",id,blob),photoGet=id=>photoRequest("readonly",id),photoDelete=id=>photoRequest("readwrite",id);
+function resizePhoto(file){return new Promise((resolve,reject)=>{if(!window.createImageBitmap){resolve(file);return}createImageBitmap(file).then(img=>{const max=1500,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);img.close&&img.close();canvas.toBlob(b=>b?resolve(b):reject(new Error("Conversão de imagem falhou")),"image/jpeg",.84)}).catch(reject)})}
+function previewPhoto(input){const box=$("o-preview");box.innerHTML="";const f=input.files&&input.files[0];if(!f)return;const url=URL.createObjectURL(f),im=document.createElement("img");im.src=url;im.alt="Prévia da foto selecionada";box.append(im);const label=document.createElement("span");label.className="sub";label.textContent=f.name;box.append(label)}
+async function loadObservationPhotos(){photoUrls.forEach(u=>URL.revokeObjectURL(u));photoUrls=[];try{await photoReady}catch(e){}if(!photoDB)return;for(const im of document.querySelectorAll("img[data-photo]")){try{const blob=await photoGet(im.dataset.photo);if(blob){const u=URL.createObjectURL(blob);photoUrls.push(u);im.src=u}else im.alt="A imagem não está disponível neste navegador"}catch(e){}}}
+function gpsTrip(b){if(!navigator.geolocation){b.textContent="GPS indisponível";return}const label=b.textContent;b.textContent="Buscando localização…";navigator.geolocation.getCurrentPosition(p=>{$("tla").value=p.coords.latitude.toFixed(6);$("tlo").value=p.coords.longitude.toFixed(6);b.textContent=label},()=>{b.textContent="GPS indisponível: digite as coordenadas"},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+function parseCSV(text){text=text.replace(/^\uFEFF/,"");const first=text.split(/\r?\n/,1)[0]||"",counts={",":0,";":0,"\t":0};let q=false;for(const c of first){if(c==='"')q=!q;else if(!q&&Object.prototype.hasOwnProperty.call(counts,c))counts[c]++}const delim=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(c===delim&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(x=>x.trim()))rows.push(row);return rows}
+const normHead=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function parseBirdDate(s,dayFirst=false){s=String(s||"").trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;let m=s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);if(m){let a=+m[1],b=+m[2],y=+m[3],mo,day;if(dayFirst||a>12){day=a;mo=b}else{mo=a;day=b}if(mo<1||mo>12||day<1||day>31)return"";return `${y}-${pad(mo)}-${pad(day)}`}m=s.match(/^(\d{1,2})[\s.-]+([A-Za-zÀ-ÿ.]+)[\s,-]+(\d{4})$/);if(!m)return"";const key=normHead(m[2]).replace(/\./g,"").slice(0,3),months={jan:1,feb:2,fev:2,mar:3,apr:4,abr:4,may:5,mai:5,jun:6,jul:7,aug:8,ago:8,sep:9,set:9,oct:10,out:10,nov:11,dec:12,dez:12},mo=months[key],day=+m[1],y=+m[3];if(!mo||day<1||day>31)return"";return `${y}-${pad(mo)}-${pad(day)}`}
+function toHHMM(s){const m=String(s||"").trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?$/);if(!m)return"12:00";let h=+m[1];const ap=(m[3]||"").toLowerCase();if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0;return h>23?"12:00":pad(h)+":"+m[2]}
+function download(name,content,type){const blob=content instanceof Blob?content:new Blob([content],{type}),a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+async function importEbirdFile(){
+ const f=$("ebfile").files&&$("ebfile").files[0],msg=$("ebmsg");if(!f){msg.textContent="Escolha primeiro o arquivo CSV/TXT.";return}msg.textContent="Lendo arquivo…";
+ try{const rows=parseCSV(await f.text());if(rows.length<2)throw new Error("O arquivo está vazio ou não contém linhas de observação.");const headers=rows[0].map(normHead),idx=(...names)=>{for(const n of names){const i=headers.indexOf(normHead(n));if(i>=0)return i}return-1},val=(r,...names)=>{const i=idx(...names);return i<0?"":String(r[i]||"").trim()};
+ const dateI=idx("observation date","date","data da observacao","data de observacao","data"),commonI=idx("common name","species","species name","nome comum","nome da especie"),sciI=idx("scientific name","nome cientifico"),locI=idx("locality","location","location name","localidade","local"),latI=idx("latitude","lat"),lonI=idx("longitude","lon","long"),countI=idx("observation count","count","quantidade","contagem"),checkI=idx("submission id","sampling event identifier","checklist id","checklist identifier","id do checklist","identificador do checklist","subid","sub id"),stateI=idx("state code","state/province","state","s p","uf","estado"),mediaI=idx("has media","media","tem midia"),commentI=idx("species comments","comments","observation details","comentarios","observacoes");
+ if(dateI<0||commonI<0&&sciI<0)throw new Error("Cabeçalhos não reconhecidos. Use o CSV de dados pessoais do eBird, com data da observação e nome comum ou científico.");
+ const groups=new Map();let ignored=0;
+ for(const r of rows.slice(1)){const date=parseBirdDate(r[dateI],headers[dateI].startsWith("data")),sp=val(r,"common name","species","species name","nome comum","nome da especie")||val(r,"scientific name","nome cientifico");if(!date||!sp){ignored++;continue}const location=val(r,"locality","location","location name","localidade","local"),check=val(r,"submission id","sampling event identifier","checklist id","checklist identifier","id do checklist","identificador do checklist","subid","sub id"),placeCoords=coordsFromLocation(location),rawLat=coord(val(r,"latitude"))||placeCoords.lat,rawLon=coord(val(r,"longitude"))||placeCoords.lon,lat=validCoords(rawLat,rawLon)?rawLat:"",lon=validCoords(rawLat,rawLon)?rawLon:"",groupKey=check?`ebird:${check}`:`ebird:${date}|${location.toLowerCase()}|${lat}|${lon}`;let g=groups.get(groupKey);if(!g){g={key:groupKey,date,location,lat,lon,time:val(r,"time","hora","horario"),state:val(r,"state code","state/province","state","s p","uf","estado"),obs:[]};groups.set(groupKey,g)}const scientific=val(r,"scientific name"),countRaw=val(r,"observation count","count","quantidade","contagem"),n=/^\d+$/.test(countRaw)?+countRaw:1,countUnknown=!/^\d+$/.test(countRaw),media=/^(yes|true|1|y|sim)$/i.test(val(r,"has media","media","tem midia"))||!!val(r,"ml catalog numbers"),comment=val(r,"species comments","comments","observation details","comentarios","observacoes"),sig=`${groupKey}|${(scientific||sp).toLowerCase()}`;g.obs.push({sp,n,countUnknown,scientific,lat,lon,foto:media,nt:comment,importKey:sig,source:"eBird"})}
+ let imported=0,duplicates=0;const seen=new Set(trips.flatMap(t=>(t.obs||[]).map(o=>o.importKey).filter(Boolean)));
+ for(const g of groups.values()){let t=trips.find(x=>x.importGroup===g.key);if(!t){t={id:"eb"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),tipo:"Pessoal",data:g.date,hora:toHHMM(g.time),cliente:"",tel:"",pessoas:1,local:g.location,lat:g.lat,lon:g.lon,mun:cfg.mun,uf:(()=>{const code=(String(g.state||"").match(/(?:^|[-\s])([A-Z]{2})$/)||[])[1];return UFS.includes(code)?code:cfg.uf})(),alvos:"",status:"Concluída",notas:"Importado do eBird"+(g.state?` · ${g.state}`:""),obs:[],importGroup:g.key};trips.unshift(t)}for(const o of g.obs){if(seen.has(o.importKey)){duplicates++;continue}t.obs.push(o);seen.add(o.importKey);imported++}}
+ const saved=sv("bd_trips",trips),speciesCount=new Set([...groups.values()].flatMap(g=>g.obs.map(o=>o.sp.toLowerCase()))).size;render();msg.textContent=`Importação concluída: ${imported} observações de ${speciesCount} espécies em ${groups.size} checklists/localizações; ${duplicates} duplicadas ignoradas${ignored?`; ${ignored} linhas sem data/espécie ignoradas`:""}.${saved?"":" Atenção: o navegador não conseguiu salvar os dados; exporte um backup agora ou importe um arquivo menor."}`;$("ebfile").value="";if(groups.size){tab("li");$("lv").scrollIntoView({behavior:"smooth",block:"start"})}
+ }catch(e){msg.textContent="Não foi possível importar: "+e.message}
+}
+function csvCell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
+function exportObservationsCSV(){const out=[["Data","Saída","Município","UF","Local","Espécie","Nome científico","Quantidade","Latitude","Longitude","Foto","Notas"]];trips.forEach(t=>(t.obs||[]).forEach(o=>out.push([t.data,t.cliente||t.tipo,t.mun,t.uf,t.local,o.sp,o.scientific,o.countUnknown?"X":o.n,o.lat,o.lon,o.photoId||o.foto?"Sim":"Não",o.nt])));download("observacoes-passarinhadas.csv","\uFEFF"+out.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8")}
+function blobData(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
+async function exportBackup(){try{await photoReady;const photos=[];const ids=[...new Set(trips.flatMap(t=>(t.obs||[]).map(o=>o.photoId).filter(Boolean)))];for(const id of ids){const b=await photoGet(id);if(b)photos.push({id,data:await blobData(b)})}const pack={app:"Passarinhadas",version:1,createdAt:new Date().toISOString(),cfg,trips,photos};download(`backup-passarinhadas-${hoje()}.json`,JSON.stringify(pack),"application/json;charset=utf-8");$("bkmsg").textContent=`Backup baixado com ${trips.length} saídas e ${photos.length} fotos.`}catch(e){$("bkmsg").textContent="Falha ao criar backup: "+e.message}}
+function dataBlob(data){const [meta,b64]=String(data).split(","),mime=(meta.match(/data:([^;]+)/)||[])[1]||"image/jpeg",bin=atob(b64||""),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:mime})}
+async function importBackup(){const f=$("backupfile").files&&$("backupfile").files[0],msg=$("bkmsg");if(!f){msg.textContent="Escolha um arquivo de backup JSON.";return}try{const pack=JSON.parse(await f.text());if(!Array.isArray(pack.trips))throw new Error("O arquivo não parece ser um backup válido.");pack.trips.forEach(t=>{if(!/^[\w-]+$/.test(String(t&&t.id||"")))t.id="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)});await photoReady;if($("replaceBackup").checked){trips=pack.trips;cfg=pack.cfg||cfg;sv("bd_cfg",cfg);if(photoDB)await new Promise((resolve,reject)=>{const tx=photoDB.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}else{const ids=new Set(trips.map(t=>t.id));for(const t of pack.trips)if(!ids.has(t.id)){trips.push(t);ids.add(t.id)}}let n=0;for(const ph of pack.photos||[]){if(ph.id&&ph.data){await photoPut(ph.id,dataBlob(ph.data));n++}}sv("bd_trips",trips);render();msg.textContent=`Backup restaurado: ${trips.length} saídas locais e ${n} fotos processadas.`}catch(e){msg.textContent="Não foi possível restaurar: "+e.message}}
+
+function init(){
+  AVES.forEach(a=>ENN[a[0]]=EN[a[1]]||"");RES.forEach(a=>ENN[a[0]]=a[2]);
+  [...AVES.map(a=>({pt:a[0],en:EN[a[1]]||"",sci:a[1]})),...RES.map(a=>({pt:a[0],en:a[2],sci:a[1]}))].forEach(c=>[c.pt,c.en,c.sci].forEach(k=>k&&!CAT[k.toLowerCase()]&&(CAT[k.toLowerCase()]=c)));
+  $("spl").innerHTML=[...AVES.map(a=>[a[0],(EN[a[1]]?EN[a[1]]+" · ":"")+a[1]]),...RES.map(a=>[a[0],a[2]+" · "+a[1]])].map(x=>`<option value="${esc(x[0])}" label="${esc(x[1])}">`).join("");
+  $("uf").innerHTML=UFS.map(u=>`<option${u===cfg.uf?" selected":""}>${u}</option>`).join("");
+  $("mun").value=cfg.mun;muns();
+  $("uf").onchange=()=>{cfg.uf=$("uf").value;sv("bd_cfg",cfg);muns();renderMig();renderRes()};
+  $("mun").onchange=()=>{cfg.mun=$("mun").value.trim();sv("bd_cfg",cfg)};
+  $("d").value=hoje();$("q-date").value=hoje();$("q-time").value=new Date().toTimeString().slice(0,5);photoReady=initPhotoDB().catch(e=>{console.warn(e);return null});
+  photoReady.then(async db=>{if(!db)return;try{let pend=null;try{pend=localStorage.getItem("bd_trips")}catch(e){}
+    if(pend!==null){await kvReq("readwrite","trips",trips);try{localStorage.removeItem("bd_trips")}catch(e){}}
+    else{const saved=await kvReq("readonly","trips");if(Array.isArray(saved)){trips=saved;render()}}}catch(e){console.warn(e)}
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}});
+  renderSug();render();renderMig();renderRes();
+}
+function muns(){$("muns").innerHTML=cfg.uf==="RR"?RR.map(m=>`<option value="${m}">`).join(""):""}
+function tab(t){["ag","mi","re","li","eb"].forEach(x=>{$(x).classList.toggle("hide",x!==t);$("t-"+x).classList.toggle("on",x===t)})}
+function tipoChg(){$("cli").classList.toggle("hide",$("tipo").value!=="Cliente")}
+function mesAves(m){return{ida:AVES.filter(a=>a[3].includes(m)),volta:AVES.filter(a=>a[4].includes(m))}}
+function renderSug(){
+  const m=+($("d").value||hoje()).slice(5,7), r=mesAves(m);
+  const nomes=[...new Set([...r.ida,...r.volta].map(a=>a[0]))];
+  $("sug").innerHTML=nomes.length?nomes.map(n=>`<button type="button" class="chip" onclick="addAlvo(this.dataset.n)" data-n="${esc(n)}">+ ${esc(n)}</button>`).join(""):'<span class="sub">Sem migrantes neárticos em trânsito neste mês.</span>';
+}
+function addAlvo(n){const v=$("al").value.trim();if(v.split(",").map(x=>x.trim()).includes(n))return;$("al").value=v?v+", "+n:n}
+function save(e){
+  e.preventDefault();
+  const id=$("id").value,rawLat=$("tla").value.trim(),rawLon=$("tlo").value.trim(),lat=coord(rawLat),lon=coord(rawLon);
+  const old=trips.find(x=>x.id===id)||{},t={...old,id:id||"t"+Date.now(),tipo:$("tipo").value,data:$("d").value,hora:$("h").value,cliente:$("cn").value.trim(),tel:$("tel").value.trim(),pessoas:+$("pp").value||1,local:$("lc").value.trim(),lat,lon,mun:cfg.mun,uf:cfg.uf,alvos:$("al").value.trim(),status:$("st").value,notas:$("nt").value.trim(),obs:old.obs||[]};
+  if((rawLat&&!lat)||(rawLon&&!lon)||((!!lat)!=(!!lon))||((!!lat||!!lon)&&!validCoords(lat,lon))){$("msg").textContent="Confira as coordenadas: latitude deve estar entre -90 e 90 e longitude entre -180 e 180.";return}
+  if(t.tipo==="Pessoal"){t.cliente="";t.tel=""}
+  const dup=trips.find(x=>x.id!==t.id&&x.data===t.data&&x.hora===t.hora&&x.status==="Agendada");
+  if(id){trips=trips.map(x=>x.id===id?t:x)}else trips.unshift(t);
+  sv("bd_trips",trips);clr();$("msg").textContent=dup?"Salvo, mas já existe outra saída agendada nesse mesmo dia e horário.":"";render();
+}
+function clr(){
+  $("f").reset();$("id").value="";$("d").value=hoje();$("h").value="05:30";
+  $("ft").textContent="Nova passarinhada";$("sb").textContent="Salvar";$("cx").classList.add("hide");tipoChg();renderSug();$("msg").textContent="";$("o-preview").innerHTML="";
+}
+function edit(id){
+  const t=trips.find(x=>x.id===id);if(!t)return;
+  $("id").value=t.id;$("tipo").value=t.tipo;$("d").value=t.data;$("h").value=t.hora;$("cn").value=t.cliente||"";$("tel").value=t.tel||"";$("pp").value=t.pessoas||1;$("lc").value=t.local||"";$("tla").value=t.lat||"";$("tlo").value=t.lon||"";$("al").value=t.alvos||"";$("st").value=t.status;$("nt").value=t.notas||"";
+  $("ft").textContent="Editar passarinhada";$("sb").textContent="Atualizar";$("cx").classList.remove("hide");tipoChg();renderSug();$("f").scrollIntoView({behavior:"smooth"});
+}
+function done(id){trips=trips.map(x=>x.id===id?{...x,status:"Concluída"}:x);sv("bd_trips",trips);render()}
+function del(id,b){
+  if(b.dataset.c){const gone=trips.find(x=>x.id===id);(gone&&gone.obs||[]).forEach(o=>{if(o.photoId)photoDelete(o.photoId).catch(()=>{})});trips=trips.filter(x=>x.id!==id);sv("bd_trips",trips);render();return}
+  b.dataset.c=1;b.textContent="Confirmar?";setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent="Excluir"}},3000);
+}
+function wa(t){
+  const n=t.tel.replace(/\D/g,""); if(!n)return"";
+  const num=n.length<=11?"55"+n:n;
+  const txt=`Olá${t.cliente?", "+t.cliente:""}! Confirmando sua passarinhada em ${fmt(t.data)} às ${t.hora}${t.local?", em "+t.local:""}. Qualquer dúvida, é só chamar!`;
+  return "https://wa.me/"+num+"?text="+encodeURIComponent(txt);
+}
+function render(){
+  const h=hoje(),mes=h.slice(0,7),f=$("flt").value;
+  const prox=trips.filter(t=>t.status==="Agendada"&&t.data>=h);$("s1").textContent=prox.length;
+  $("s2").textContent=trips.filter(t=>t.status!=="Cancelada"&&t.data.slice(0,7)===mes).length;renderLista();renderQuickTrips();
+  let l=trips.filter(t=>f==="all"||(f==="prox"?t.status==="Agendada"&&t.data>=h:t.status===f));
+  l.sort((a,b)=>f==="prox"?(a.data+a.hora).localeCompare(b.data+b.hora):(b.data+b.hora).localeCompare(a.data+a.hora));
+  const tot=l.length;l=l.slice(0,lim);
+  $("list").innerHTML=l.length?l.map(t=>{
+    const link=wa(t),past=t.data<h&&t.status==="Agendada",map=t.lat&&t.lon?`<a class="maplink" href="https://www.google.com/maps?q=${+t.lat},${+t.lon}" target="_blank" rel="noopener noreferrer">Ver mapa do ponto</a>`:"";
+    return `<div class="card trip${past?" past":""}"><div class="row" style="justify-content:space-between;align-items:center"><b>${fmt(t.data)} · ${esc(t.hora)}</b><span class="badge" style="flex:0 0 auto">${esc(t.tipo)} · ${esc(t.status)}</span></div><h3>${esc(t.cliente||"Saída pessoal")}${t.tipo==="Cliente"?` <span class="sub">· ${t.pessoas||1} pessoa${(+t.pessoas||1)>1?"s":""}</span>`:""}</h3><div class="sub">${esc([t.local,t.mun,t.uf].filter(Boolean).join(" · "))}</div>${map?`<div>${map}</div>`:""}${t.alvos?`<div class="chips">${t.alvos.split(",").map(a=>`<span class="chip">${esc(a.trim())}</span>`).join("")}</div>`:""}${t.notas?`<p class="sub" style="margin:8px 0 0">${esc(t.notas)}</p>`:""}<div class="acts">${link?`<a class="btn" href="${link}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`:""}${t.status==="Agendada"?`<button onclick="done('${t.id}')">Concluir</button>`:""}<button onclick="tog('${t.id}')">Aves (${(t.obs||[]).length})</button><button onclick="edit('${t.id}')">Editar</button><button onclick="del('${t.id}',this)">Excluir</button></div>${openId===t.id?panel(t):""}</div>`}).join("")+(tot>lim?`<button style="width:100%;margin-bottom:12px" onclick="lim+=40;render()">Mostrar mais (${tot-lim})</button>`:""):'<div class="card sub">Nenhuma saída nesta visualização.</div>';
+  loadObservationPhotos();
+}
+function renderMig(){
+  $("ms").innerHTML=MES.map((n,i)=>{const r=mesAves(i+1),c=new Set([...r.ida,...r.volta].map(a=>a[0])).size;return`<button class="${i+1===selM?"on":""}" onclick="selM=${i+1};renderMig()">${n.slice(0,3)}<small>${c} sp.</small></button>`}).join("");
+  const r=mesAves(selM),region=cfg.uf==="RR"?"Referência sazonal geral para Roraima/norte da América do Sul.":`Os padrões disponíveis são referência regional do norte amazônico e não confirmam ocorrência em ${esc(cfg.uf)}.`;
+  const blk=(tt,arr)=>`<h2>${tt}</h2>`+(arr.length?arr.map(a=>`<div class="sp"><b>${esc(a[0])}</b> <i>${esc(a[1])}</i>${a[5]===1?' <span class="badge">austral</span>':a[5]===2?' <span class="badge">neártico</span>':''}<div class="sub">${EN[a[1]]?esc(EN[a[1]])+" · ":""}${esc(a[2])}</div>${a[6]?`<div class="sub"><a href="${esc(a[6])}" target="_blank" rel="noopener noreferrer">Fonte regional</a></div>`:""}</div>`).join(""):'<p class="sub">Nenhuma espécie em trânsito neste sentido.</p>');
+  $("mv").innerHTML=`<div class="soft-alert">${region} A época e a presença variam conforme ano, localidade, habitat e observações recentes; trate a lista como indicação, não como garantia.</div><h2 style="font-size:18px;text-transform:capitalize">${MES[selM-1]}</h2>`+blk("Ida: rumo ao sul",r.ida)+'<div style="height:14px"></div>'+blk("Volta: rumo ao norte",r.volta);
+}
+function tog(id){openId=openId===id?null:id;render()}
+function panel(t){
+  const o=t.obs||[];
+  return `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">${o.length?o.map((x,i)=>`<div class="sp"><b>${esc(x.sp)}</b> · ${x.countUnknown?"quantidade não informada":(x.n||1)}${x.foto?` <span class="local-tag">${x.photoId?"foto anexada":"mídia no eBird"}</span>`:""}${x.lat&&x.lon?` · <a class="maplink" href="https://www.google.com/maps?q=${+x.lat},${+x.lon}" target="_blank" rel="noopener noreferrer">${esc(x.lat)}, ${esc(x.lon)} · mapa</a>`:""}<button style="float:right;padding:2px 8px;font-size:12px" onclick="delObs('${t.id}',${i})" aria-label="Excluir observação">×</button>${x.nt?`<div class="sub">${esc(x.nt)}</div>`:""}${x.photoId?`<img class="obs-photo" data-photo="${esc(x.photoId)}" alt="Foto de ${esc(x.sp)}">`:""}</div>`).join(""):'<p class="sub">Nenhuma ave registrada nesta saída.</p>'}<div class="row"><div style="flex-grow:2"><label for="o-sp">Ave</label><input id="o-sp" list="spl" autocomplete="off" placeholder="Nome comum ou científico"></div><div><label for="o-n">Quantidade</label><input id="o-n" type="number" min="1" value="1"></div></div><label for="o-photo">Foto da ave (opcional)</label><input id="o-photo" type="file" accept="image/*" capture="environment" onchange="previewPhoto(this)"><div id="o-preview" class="photo-preview"></div><div class="row"><div><label for="o-la">Latitude</label><input id="o-la" inputmode="decimal" value="${esc(lg.la)}"></div><div><label for="o-lo">Longitude</label><input id="o-lo" inputmode="decimal" value="${esc(lg.lo)}"></div></div><input id="o-nt" placeholder="Nota (comportamento, habitat, luz)" style="margin-top:8px"><div class="acts"><button type="button" onclick="gps(this)">Usar GPS</button><button type="button" class="pri" onclick="addObs('${t.id}')">Adicionar à lista</button></div></div>`;
+}
+function gps(b){
+  if(!navigator.geolocation){b.textContent="GPS indisponível";return}
+  const old=b.textContent;b.textContent="Buscando localização…";
+  navigator.geolocation.getCurrentPosition(p=>{$("o-la").value=p.coords.latitude.toFixed(6);$("o-lo").value=p.coords.longitude.toFixed(6);b.textContent=old},()=>{b.textContent="GPS indisponível: digite as coordenadas"},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
+async function addObs(id){
+  const sp=$("o-sp").value.trim(),t=trips.find(x=>x.id===id);if(!sp||!t){alert("Informe o nome da ave.");return}
+  let la=coord($("o-la").value),lo=coord($("o-lo").value);const rawLa=$("o-la").value.trim(),rawLo=$("o-lo").value.trim();
+  if((rawLa&&!la)||(rawLo&&!lo)||((!!la)!=(!!lo))||((!!la||!!lo)&&!validCoords(la,lo))){alert("Informe latitude e longitude dentro dos limites válidos (lat. −90 a 90; long. −180 a 180), ou deixe ambas vazias.");return}
+  const f=$("o-photo").files[0];let photoId="";
+  if(f){try{await photoReady;photoId="photo-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);const blob=await resizePhoto(f);await photoPut(photoId,blob)}catch(e){alert("Não foi possível guardar a foto neste navegador. Libere espaço ou tente uma imagem menor.");return}}
+  (t.obs=t.obs||[]).push({sp,n:Math.max(1,+$("o-n").value||1),foto:!!f,photoId,lat:la,lon:lo,nt:$("o-nt").value.trim()});
+  lg={la,lo};sv("bd_trips",trips);render();
+}
+function renderQuickTrips(preferred){
+  const select=$("q-trip");if(!select)return;
+  const current=preferred!==undefined?preferred:select.value;
+  const options=trips.filter(t=>t.status!=="Cancelada").slice().sort((a,b)=>(b.data||"").localeCompare(a.data||"")).slice(0,150);
+  select.innerHTML='<option value="__new__">Criar nova passarinhada pessoal</option>'+options.map(t=>`<option value="${esc(t.id)}">${esc([t.data?fmt(t.data):"Sem data",t.hora,t.local||t.cliente||t.tipo,t.tipo==="Cliente"&&t.cliente?"com "+t.cliente:"",t.status].filter(Boolean).join(" · "))}</option>`).join("");
+  select.value=current==="__new__"||options.some(t=>t.id===current)?current:"__new__";
+  quickTripChange();
+}
+function quickTripChange(){
+  const isNew=$("q-trip").value==="__new__";
+  $("q-new-fields").classList.toggle("hide",!isNew);
+}
+function gpsQuick(button){
+  if(!navigator.geolocation){button.textContent="GPS indisponível";return}
+  const label=button.textContent;button.textContent="Buscando localização…";
+  navigator.geolocation.getCurrentPosition(p=>{$("q-la").value=p.coords.latitude.toFixed(6);$("q-lo").value=p.coords.longitude.toFixed(6);button.textContent=label;$("q-msg").textContent="Localização preenchida pelo GPS."},()=>{button.textContent="GPS indisponível: digite as coordenadas";$("q-msg").textContent="Não foi possível obter a localização. Verifique a permissão do GPS ou digite as coordenadas."},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
+async function saveQuickObs(){
+  const species=$("q-sp").value.trim(),selected=$("q-trip").value,isNew=selected==="__new__";
+  if(!species){$("q-msg").textContent="Digite ou escolha o nome da ave.";$("q-sp").focus();return}
+  if(isNew&&!$("q-date").value){$("q-msg").textContent="Informe a data da passarinhada.";$("q-date").focus();return}
+  const rawLa=$("q-la").value.trim(),rawLo=$("q-lo").value.trim(),lat=coord(rawLa),lon=coord(rawLo);
+  if((rawLa&&lat==="")||(rawLo&&lon==="")||((rawLa!=="")!==(rawLo!=="") )||((rawLa!==""||rawLo!=="")&&!validCoords(lat,lon))){$("q-msg").textContent="Confira as coordenadas: informe latitude e longitude válidas juntas, ou deixe ambas vazias.";return}
+  let trip=isNew?null:trips.find(t=>t.id===selected);
+  if(!isNew&&!trip){$("q-msg").textContent="A passarinhada selecionada não foi encontrada. Escolha outra saída.";return}
+  const file=$("q-photo").files&&$("q-photo").files[0];let photoId="";
+  if(file){try{await photoReady;photoId="photo-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);await photoPut(photoId,await resizePhoto(file))}catch(e){$("q-msg").textContent="Não foi possível guardar a foto neste navegador. Tente uma imagem menor ou libere espaço.";return}}
+  if(isNew){
+    trip={id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),tipo:"Pessoal",data:$("q-date").value,hora:$("q-time").value||"12:00",cliente:"",tel:"",pessoas:1,local:$("q-local").value.trim()||"Local não informado",lat,lon,mun:cfg.mun,uf:cfg.uf,alvos:"",status:"Concluída",notas:"",obs:[]};
+    trips.unshift(trip);
+  }
+  (trip.obs=trip.obs||[]).push({sp:species,n:Math.max(1,parseInt($("q-n").value,10)||1),foto:!!file,photoId,lat,lon,nt:$("q-note").value.trim()});
+  if(rawLa!=="")lg={la:lat,lo:lon};
+  sv("bd_trips",trips);
+  $("q-sp").value="";$("q-n").value="1";$("q-note").value="";$("q-photo").value="";
+  render();if(isNew){$("q-trip").value=trip.id;quickTripChange()}
+  $("q-msg").textContent=`Registro de “${species}” salvo${isNew?" em uma nova saída pessoal":" na passarinhada selecionada"}. Você pode adicionar outra ave à mesma saída.`;
+}
+async function delObs(id,i){const t=trips.find(x=>x.id===id);if(t&&t.obs){const [x]=t.obs.splice(i,1);if(x&&x.photoId)await photoDelete(x.photoId);sv("bd_trips",trips);render()}}
+function renderLista(){
+  const m={};
+  trips.filter(t=>t.status!=="Cancelada").forEach(t=>(t.obs||[]).forEach(o=>{
+    const c=CAT[String(o.scientific||"").toLowerCase()]||CAT[o.sp.toLowerCase()],nm=c?c.pt:o.sp,k=nm.toLowerCase(),e=m[k]||(m[k]={sp:nm,n:0,unknown:0,s:new Set(),foto:0,last:null});
+    if(o.countUnknown)e.unknown++;else e.n+=o.n||1;e.s.add(t.id);if(o.foto)e.foto=1;
+    if(!e.last||t.data>=e.last.data)e.last={data:t.data,lat:o.lat,lon:o.lon};
+  }));
+  const l=Object.values(m).sort((a,b)=>a.sp.localeCompare(b.sp,"pt")),f=l.filter(e=>e.foto).length;
+  $("s3").textContent=l.length;
+  $("lv").innerHTML=`<h2>${l.length} espécie${l.length===1?"":"s"} · ${f} fotografada${f===1?"":"s"}</h2>`+(l.length?l.map(e=>`<div class="sp"><b>${esc(e.sp)}</b>${e.foto?" 📷":""}<div class="sub">${ENN[e.sp]?esc(ENN[e.sp])+" · ":""}${e.n?`${e.n} indivíduo${e.n===1?"":"s"} informado${e.n===1?"":"s"}`:"Quantidade não informada"}${e.unknown?` · ${e.unknown} registro${e.unknown===1?"":"s"} sem contagem`:""} · ${e.s.size} saída${e.s.size>1?"s":""} · último: ${fmt(e.last.data)}${e.last.lat?` · <a href="https://www.google.com/maps?q=${+e.last.lat},${+e.last.lon}" target="_blank" rel="noopener noreferrer">mapa</a>`:""}</div></div>`).join(""):'<p class="sub">Registre aves nas suas saídas para montar a lista.</p>');
+}
+function renderRes(){
+  const q=$("q").value.toLowerCase().trim(),l=RES.filter(a=>!q||a.slice(0,8).join(" ").toLowerCase().includes(q));
+  const context=cfg.uf==="RR"?"Catálogo baseado em referências regionais de Roraima. “Residente” indica classificação de fonte regional; “status incerto” significa que há ocorrência, mas não calendário local confiável. Registros eBird/WikiAves são evidência de observação, não garantem presença em todo município ou mês.":`A lista exibida é uma referência de Roraima/norte amazônico; não confirma ocorrência em ${esc(cfg.uf)}.`;
+  const links=a=>Array.isArray(a[6])&&a[6].length?`<div class="sub">Fontes: ${a[6].map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${i===0?"ver referência":"fonte "+(i+1)}</a>`).join(" · ")}</div>`:"";
+  $("rv").innerHTML=`<div class="soft-alert">${context} A lista de Roraima das savanas de 2007 não cobre toda a avifauna estadual; espécies de floresta e de altitude também aparecem neste catálogo. Não divulgue pontos sensíveis de ninhos ou espécies ameaçadas.</div>`+(l.length?l.map(a=>`<div class="sp"><b>${esc(a[0])}</b> <i>${esc(a[1])}</i>${a[4]?' <span class="badge">especialidade</span>':''}${a[5]?` <span class="badge">${esc(a[5])}</span>`:''}<div class="sub">${esc(a[2])} · ${esc(a[3])}</div>${a[7]?`<div class="sub">${esc(a[7])}</div>`:""}${links(a)}<div class="acts" style="margin-top:6px"><button type="button" data-n="${esc(a[0])}" onclick="addAlvo(this.dataset.n);tab('ag')">+ Alvo na agenda</button></div></div>`).join(''):'<p class="sub">Nada encontrado.</p>');
+}
+init();
+</script>
+</body>
+</html>
