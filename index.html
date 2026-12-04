@@ -179,9 +179,9 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
       <div><label for="q-lo">Longitude</label><input id="q-lo" inputmode="decimal" placeholder="Ex.: -60.6753"></div>
     </div>
     <div class="acts"><button type="button" onclick="gpsQuick(this)">Marcar com GPS</button></div>
-    <label for="q-photo">Foto da ave (opcional)</label><input id="q-photo" type="file" accept="image/*" capture="environment">
+    <label for="q-photo">Foto da ave (opcional)</label><input id="q-photo" type="file" accept="image/*" capture="environment"><div id="q-photo-current" class="photo-preview"></div>
     <label for="q-note">Observações (opcional)</label><input id="q-note" placeholder="Comportamento, habitat ou outras notas">
-    <div class="acts"><button id="q-save" type="button" class="pri" onclick="saveQuickObs()">Salvar observação</button></div>
+    <div class="acts"><button id="q-save" type="button" class="pri" onclick="saveQuickObs()">Salvar observação</button><button id="q-cancel" type="button" class="hide" onclick="cancelObsEdit()">Cancelar edição</button></div>
     <div id="q-msg" class="sub" role="status" aria-live="polite"></div><div id="q-rec" class="sub">Depois de salvar a ave, aparecerão aqui as opções para gravar ou anexar o canto.</div>
   </div>
   <div class="card"><div id="lv"></div></div>
@@ -293,7 +293,7 @@ const RES=[
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 let cfg=ld("bd_cfg",{uf:"RR",mun:""}), trips=ld("bd_trips",[]), selM=new Date().getMonth()+1;
-let openId=null,lg={la:"",lo:""},photoDB=null,photoUrls=[],photoReady=null,rec=null,lastQ=null;
+let openId=null,lg={la:"",lo:""},photoDB=null,photoUrls=[],photoReady=null,mediaInitError=null,rec=null,lastQ=null,editingObservation=null;
 const pad=n=>String(n).padStart(2,"0");
 const hoje=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const fmt=s=>s?s.split("-").reverse().join("/"):"";
@@ -304,8 +304,14 @@ function coord(v){if(v==null||String(v).trim()==="")return"";const n=Number(Stri
 function validCoords(la,lo){return la!==""&&lo!==""&&Math.abs(+la)<=90&&Math.abs(+lo)<=180}
 function coordsFromLocation(place){const m=String(place||"").match(/\(\s*(-?\d{1,3}(?:[.,]\d+)?)\s*,\s*(-?\d{1,3}(?:[.,]\d+)?)\s*\)/);if(!m)return{lat:"",lon:""};const lat=coord(m[1]),lon=coord(m[2]);return validCoords(lat,lon)?{lat,lon}:{lat:"",lon:""}}
 function initPhotoDB(){
-  if(!("indexedDB" in window))return Promise.reject(new Error("IndexedDB indisponível"));
-  return new Promise((resolve,reject)=>{const r=indexedDB.open("passarinhadas-media",1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("photos"))r.result.createObjectStore("photos")};r.onsuccess=()=>{photoDB=r.result;resolve(photoDB)};r.onerror=()=>reject(r.error||new Error("Falha ao abrir armazenamento"))})
+  if(!("indexedDB" in window))return Promise.reject(new Error("Este navegador não disponibilizou o IndexedDB para este arquivo."));
+  return new Promise((resolve,reject)=>{const name="passarinhadas-media",makeStores=db=>{if(!db.objectStoreNames.contains("photos"))db.createObjectStore("photos");if(!db.objectStoreNames.contains("kv"))db.createObjectStore("kv")},finish=db=>{db.onversionchange=()=>{db.close();if(photoDB===db)photoDB=null};photoDB=db;mediaInitError=null;resolve(db)},attach=req=>{req.onupgradeneeded=()=>makeStores(req.result);req.onblocked=()=>reject(new Error("O banco de mídia está ocupado por outra aba. Feche as outras abas do aplicativo e tente novamente."));req.onerror=()=>reject(req.error||new Error("Falha ao abrir armazenamento de mídia"));req.onsuccess=()=>{const db=req.result;if(db.objectStoreNames.contains("photos")){finish(db);return}const version=db.version+1;db.close();const upgrade=indexedDB.open(name,version);upgrade.onupgradeneeded=()=>makeStores(upgrade.result);upgrade.onblocked=()=>reject(new Error("O banco de mídia está ocupado por outra aba. Feche as outras abas do aplicativo e tente novamente."));upgrade.onerror=()=>reject(upgrade.error||new Error("Não foi possível atualizar o banco de mídia"));upgrade.onsuccess=()=>{const upgraded=upgrade.result;if(!upgraded.objectStoreNames.contains("photos")){upgraded.close();reject(new Error("Não foi possível criar a área de arquivos de mídia."));return}finish(upgraded)}}};attach(indexedDB.open(name))})
+}
+async function ensurePhotoDB(){
+  if(photoDB)return photoDB;
+  try{if(photoReady)await photoReady}catch(e){mediaInitError=e}
+  if(photoDB)return photoDB;
+  try{photoReady=initPhotoDB();return await photoReady}catch(e){mediaInitError=e;photoReady=Promise.resolve(null);throw new Error(e&&e.message||"O armazenamento de mídia não está disponível.")}
 }
 function photoRequest(mode,id,value){return new Promise((resolve,reject)=>{if(!photoDB) return reject(new Error("Armazenamento de fotos indisponível"));const tx=photoDB.transaction("photos",mode),store=tx.objectStore("photos"),req=mode==="readonly"?store.get(id):mode==="readwrite"&&value!==undefined?store.put(value,id):store.delete(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error)})}
 const photoPut=(id,blob)=>photoRequest("readwrite",id,blob),photoGet=id=>photoRequest("readonly",id),photoDelete=id=>photoRequest("readwrite",id);
@@ -333,9 +339,9 @@ async function importEbirdFile(){
 function csvCell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
 function exportObservationsCSV(){const out=[["Data","Saída","Município","UF","Local","Espécie","Nome científico","Quantidade","Latitude","Longitude","Foto","Notas"]];trips.forEach(t=>(t.obs||[]).forEach(o=>out.push([t.data,t.cliente||t.tipo,t.mun,t.uf,t.local,o.sp,o.scientific,o.n,o.lat,o.lon,o.countUnknown?"":o.n,o.photoId||o.foto?"Sim":"Não",o.nt])));download("observacoes-passarinhadas.csv","\uFEFF"+out.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8")}
 function blobData(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
-async function exportBackup(){try{await photoReady;const photos=[];const ids=[...new Set(trips.flatMap(t=>(t.obs||[]).flatMap(o=>[o.photoId,...(o.audios||[]).map(a=>a.id)]).filter(Boolean)))];for(const id of ids){const b=await photoGet(id);if(b)photos.push({id,data:await blobData(b)})}const pack={app:"Passarinhadas",version:1,createdAt:new Date().toISOString(),cfg,trips,photos};download(`backup-passarinhadas-${hoje()}.json`,JSON.stringify(pack),"application/json;charset=utf-8");$("bkmsg").textContent=`Backup baixado com ${trips.length} saídas e ${photos.length} arquivos de foto e áudio.`}catch(e){$("bkmsg").textContent="Falha ao criar backup: "+e.message}}
+async function exportBackup(){try{await ensurePhotoDB();const photos=[];const ids=[...new Set(trips.flatMap(t=>(t.obs||[]).flatMap(o=>[o.photoId,...(o.audios||[]).map(a=>a.id)]).filter(Boolean)))];for(const id of ids){const b=await photoGet(id);if(b)photos.push({id,data:await blobData(b)})}const pack={app:"Passarinhadas",version:1,createdAt:new Date().toISOString(),cfg,trips,photos};download(`backup-passarinhadas-${hoje()}.json`,JSON.stringify(pack),"application/json;charset=utf-8");$("bkmsg").textContent=`Backup baixado com ${trips.length} saídas e ${photos.length} arquivos de foto e áudio.`}catch(e){$("bkmsg").textContent="Falha ao criar backup: "+e.message}}
 function dataBlob(data){const [meta,b64]=String(data).split(","),mime=(meta.match(/data:([^;]+)/)||[])[1]||"image/jpeg",bin=atob(b64||""),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:mime})}
-async function importBackup(){const f=$("backupfile").files&&$("backupfile").files[0],msg=$("bkmsg");if(!f){msg.textContent="Escolha um arquivo de backup JSON.";return}try{const pack=JSON.parse(await f.text());if(!Array.isArray(pack.trips))throw new Error("O arquivo não parece ser um backup válido.");await photoReady;if($("replaceBackup").checked){trips=pack.trips;cfg=pack.cfg||cfg;sv("bd_cfg",cfg);if(photoDB)await new Promise((resolve,reject)=>{const tx=photoDB.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}else{const ids=new Set(trips.map(t=>t.id));for(const t of pack.trips)if(!ids.has(t.id)){trips.push(t);ids.add(t.id)}}let n=0;for(const ph of pack.photos||[]){if(ph.id&&ph.data){await photoPut(ph.id,dataBlob(ph.data));n++}}sv("bd_trips",trips);render();msg.textContent=`Backup restaurado: ${trips.length} saídas locais e ${n} arquivos de foto e áudio processados.`}catch(e){msg.textContent="Não foi possível restaurar: "+e.message}}
+async function importBackup(){const f=$("backupfile").files&&$("backupfile").files[0],msg=$("bkmsg");if(!f){msg.textContent="Escolha um arquivo de backup JSON.";return}try{const pack=JSON.parse(await f.text());if(!Array.isArray(pack.trips))throw new Error("O arquivo não parece ser um backup válido.");await ensurePhotoDB();if($("replaceBackup").checked){trips=pack.trips;cfg=pack.cfg||cfg;sv("bd_cfg",cfg);if(photoDB)await new Promise((resolve,reject)=>{const tx=photoDB.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}else{const ids=new Set(trips.map(t=>t.id));for(const t of pack.trips)if(!ids.has(t.id)){trips.push(t);ids.add(t.id)}}let n=0;for(const ph of pack.photos||[]){if(ph.id&&ph.data){await photoPut(ph.id,dataBlob(ph.data));n++}}sv("bd_trips",trips);render();msg.textContent=`Backup restaurado: ${trips.length} saídas locais e ${n} arquivos de foto e áudio processados.`}catch(e){msg.textContent="Não foi possível restaurar: "+e.message}}
 
 function init(){
   AVES.forEach(a=>ENN[a[0]]=EN[a[1]]||"");RES.forEach(a=>ENN[a[0]]=a[2]);
@@ -344,7 +350,7 @@ function init(){
   $("mun").value=cfg.mun;muns();
   $("uf").onchange=()=>{cfg.uf=$("uf").value;sv("bd_cfg",cfg);muns();renderMig();renderRes()};
   $("mun").onchange=()=>{cfg.mun=$("mun").value.trim();sv("bd_cfg",cfg)};
-  $("d").value=hoje();$("q-date").value=hoje();$("q-time").value=new Date().toTimeString().slice(0,5);photoReady=initPhotoDB().catch(e=>{console.warn(e);return null});renderSug();render();renderMig();renderRes();
+  $("d").value=hoje();$("q-date").value=hoje();$("q-time").value=new Date().toTimeString().slice(0,5);photoReady=initPhotoDB().catch(e=>{mediaInitError=e;console.warn("Falha ao abrir o banco de mídia:",e);return null});renderSug();render();renderMig();renderRes();
 }
 function muns(){$("muns").innerHTML=cfg.uf==="RR"?RR.map(m=>`<option value="${m}">`).join(""):""}
 function tab(t){["ag","mi","re","li","eb"].forEach(x=>{$(x).classList.toggle("hide",x!==t);$("t-"+x).classList.toggle("on",x===t)})}
@@ -427,7 +433,7 @@ async function addObs(id){
   let la=coord($("o-la").value),lo=coord($("o-lo").value);const rawLa=$("o-la").value.trim(),rawLo=$("o-lo").value.trim();
   if((rawLa&&!la)||(rawLo&&!lo)||((!!la)!=(!!lo))||((!!la||!!lo)&&!validCoords(la,lo))){alert("Informe latitude e longitude dentro dos limites válidos (lat. −90 a 90; long. −180 a 180), ou deixe ambas vazias.");return}
   const f=$("o-photo").files[0];let photoId="";
-  if(f){try{await photoReady;photoId="photo-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);const blob=await resizePhoto(f);await photoPut(photoId,blob)}catch(e){alert("Não foi possível guardar a foto neste navegador. Libere espaço ou tente uma imagem menor.");return}}
+  if(f){try{await ensurePhotoDB();photoId="photo-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);const blob=await resizePhoto(f);await photoPut(photoId,blob)}catch(e){alert("Não foi possível guardar a foto neste navegador. Libere espaço ou tente uma imagem menor.");return}}
   (t.obs=t.obs||[]).push({sp,n:Math.max(1,+$("o-n").value||1),foto:!!f,photoId,lat:la,lon:lo,nt:$("o-nt").value.trim()});
   lg={la,lo};sv("bd_trips",trips);render();
 }
@@ -449,29 +455,46 @@ function gpsQuick(button){
   navigator.geolocation.getCurrentPosition(p=>{$("q-la").value=p.coords.latitude.toFixed(6);$("q-lo").value=p.coords.longitude.toFixed(6);button.textContent=label;$("q-msg").textContent="Localização preenchida pelo GPS."},()=>{button.textContent="GPS indisponível: digite as coordenadas";$("q-msg").textContent="Não foi possível obter a localização. Verifique a permissão do GPS ou digite as coordenadas."},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 }
 async function saveQuickObs(){
-  const species=$("q-sp").value.trim(),selected=$("q-trip").value,isNew=selected==="__new__";
+  const species=$("q-sp").value.trim(),selected=$("q-trip").value,isEditing=!!editingObservation,isNew=!isEditing&&selected==="__new__";
   if(!species){$("q-msg").textContent="Digite ou escolha o nome da ave.";$("q-sp").focus();return}
   if(isNew&&!$("q-date").value){$("q-msg").textContent="Informe a data da passarinhada.";$("q-date").focus();return}
   const rawLa=$("q-la").value.trim(),rawLo=$("q-lo").value.trim(),lat=coord(rawLa),lon=coord(rawLo);
-  if((rawLa&&lat==="")||(rawLo&&lon==="")||((rawLa!=="")!==(rawLo!=="") )||((rawLa!==""||rawLo!=="")&&!validCoords(lat,lon))){$("q-msg").textContent="Confira as coordenadas: informe latitude e longitude válidas juntas, ou deixe ambas vazias.";return}
-  let trip=isNew?null:trips.find(t=>t.id===selected);
+  if((rawLa&&lat==="")||(rawLo&&lon==="")||((rawLa!=="")!==(rawLo!==""))||((rawLa!==""||rawLo!=="")&&!validCoords(lat,lon))){$("q-msg").textContent="Confira as coordenadas: informe latitude e longitude válidas juntas, ou deixe ambas vazias.";return}
+  let trip=isNew?null:trips.find(t=>t.id===(isEditing?editingObservation.tripId:selected));
   if(!isNew&&!trip){$("q-msg").textContent="A passarinhada selecionada não foi encontrada. Escolha outra saída.";return}
   const file=$("q-photo").files&&$("q-photo").files[0];let photoId="";
-  if(file){try{await photoReady;photoId="photo-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);await photoPut(photoId,await resizePhoto(file))}catch(e){$("q-msg").textContent="Não foi possível guardar a foto neste navegador. Tente uma imagem menor ou libere espaço.";return}}
-  if(isNew){
-    trip={id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),tipo:"Pessoal",data:$("q-date").value,hora:$("q-time").value||"12:00",cliente:"",tel:"",pessoas:1,local:$("q-local").value.trim()||"Local não informado",lat,lon,mun:cfg.mun,uf:cfg.uf,alvos:"",status:"Concluída",notas:"",obs:[]};
-    trips.unshift(trip);
+  if(file){try{await ensurePhotoDB();photoId="photo-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);await photoPut(photoId,await resizePhoto(file))}catch(e){$("q-msg").textContent="Não foi possível guardar a foto: "+(e.message||"tente uma imagem menor.");return}}
+  if(isNew){trip={id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),tipo:"Pessoal",data:$("q-date").value,hora:$("q-time").value||"12:00",cliente:"",tel:"",pessoas:1,local:$("q-local").value.trim()||"Local não informado",lat,lon,mun:cfg.mun,uf:cfg.uf,alvos:"",status:"Concluída",notas:"",obs:[]};trips.unshift(trip)}
+  let savedIndex,oldObs=null,oldPhotoId="";
+  if(isEditing){
+    savedIndex=editingObservation.index;const target=trip.obs&&trip.obs[savedIndex];if(!target){if(photoId)await photoDelete(photoId).catch(()=>{});$("q-msg").textContent="Este registro não foi encontrado. Atualize a tela e tente novamente.";return}
+    oldObs={...target};oldPhotoId=target.photoId||"";
+    const key=normHead(species),cat=[...AVES.map(a=>({aliases:[a[0],a[1]],sci:a[1]})),...RES.map(a=>({aliases:[a[0],a[1],a[2]],sci:a[1]}))].find(c=>c.aliases.some(alias=>normHead(alias)===key));
+    Object.assign(target,{sp:species,scientific:cat?cat.sci:(species===target.sp?(target.scientific||""):""),countUnknown:false,n:Math.max(1,parseInt($("q-n").value,10)||1),lat,lon,nt:$("q-note").value.trim(),foto:file?true:!!target.foto,photoId:file?photoId:oldPhotoId});
+  }else{
+    savedIndex=(trip.obs=trip.obs||[]).length;trip.obs.push({sp:species,n:Math.max(1,parseInt($("q-n").value,10)||1),foto:!!file,photoId,lat,lon,nt:$("q-note").value.trim()});
   }
-  const savedIndex=(trip.obs=trip.obs||[]).length;
-  trip.obs.push({sp:species,n:Math.max(1,parseInt($("q-n").value,10)||1),foto:!!file,photoId,lat,lon,nt:$("q-note").value.trim()});
   if(rawLa!=="")lg={la:lat,lo:lon};
-  sv("bd_trips",trips);
+  if(!sv("bd_trips",trips)){if(isEditing&&oldObs)trip.obs[savedIndex]=oldObs;else{trip.obs.pop();if(isNew)trips=trips.filter(t=>t.id!==trip.id)}if(photoId)await photoDelete(photoId).catch(()=>{});$("q-msg").textContent="O navegador não conseguiu salvar as alterações. Libere espaço ou exporte um backup e tente novamente.";render();return}
+  if(isEditing&&file&&oldPhotoId&&oldPhotoId!==photoId)photoDelete(oldPhotoId).catch(()=>{});
+  const wasEditing=isEditing;editingObservation=null;$("q-trip").disabled=false;$("q-save").textContent="Salvar observação";$("q-cancel").classList.add("hide");$("q-photo-current").innerHTML="";
   $("q-sp").value="";$("q-n").value="1";$("q-note").value="";$("q-photo").value="";
-  lastQ={tid:trip.id,i:savedIndex,sp:species};
-  render();if(isNew){$("q-trip").value=trip.id;quickTripChange()}
-  $("q-msg").textContent=`Registro de “${species}” salvo${isNew?" em uma nova saída pessoal":" na passarinhada selecionada"}. Agora você pode gravar ou anexar o canto abaixo.`;
+  lastQ={tid:trip.id,i:savedIndex,sp:species};render();if(isNew||wasEditing){$("q-trip").value=trip.id;quickTripChange()}
+  $("q-msg").textContent=wasEditing?`Registro de “${species}” atualizado.`:`Registro de “${species}” salvo${isNew?" em uma nova saída pessoal":" na passarinhada selecionada"}. Agora você pode gravar ou anexar o canto abaixo.`;
   refreshQRec();
 }
+function editObservation(tid,index){
+  const trip=trips.find(t=>t.id===tid),obs=trip&&trip.obs&&trip.obs[index];if(!obs)return;
+  editingObservation={tripId:tid,index};tab("li");renderQuickTrips(tid);$("q-trip").value=tid;$("q-trip").disabled=true;quickTripChange();
+  $("q-sp").value=obs.sp||"";$("q-n").value=obs.n||1;$("q-la").value=obs.lat||"";$("q-lo").value=obs.lon||"";$("q-note").value=obs.nt||"";$("q-photo").value="";
+  $("q-photo-current").innerHTML=obs.photoId?`<span class="sub">Este registro já tem uma foto anexada, que será mantida ao editar.</span>`:"";
+  $("q-save").textContent="Atualizar observação";$("q-cancel").classList.remove("hide");$("q-msg").textContent="Edite os campos acima e salve para atualizar este registro. A foto e os áudios existentes serão mantidos.";
+  $("q-sp").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function cancelObsEdit(){
+  editingObservation=null;$("q-trip").disabled=false;$("q-sp").value="";$("q-n").value="1";$("q-la").value="";$("q-lo").value="";$("q-note").value="";$("q-photo").value="";$("q-photo-current").innerHTML="";$("q-save").textContent="Salvar observação";$("q-cancel").classList.add("hide");$("q-msg").textContent="";quickTripChange();
+}
+
 function audioHTML(tid,i,o){
   const audios=o.audios||[],active=rec&&rec.tid===tid&&rec.i===i;
   const heading=audios.length?`<div class="sub">${audios.length} gravação${audios.length===1?"":"ões"} · ouça ou remova</div>`:'<div class="sub">Grave ou anexe o canto desta ave (máximo 5 áudios).</div>';
@@ -506,7 +529,7 @@ async function saveAudio(tid,i,blob,milliseconds,targetObs){
   const trip=trips.find(t=>t.id===tid),obs=targetObs||(trip&&trip.obs&&trip.obs[i]);if(!trip||!obs||!trip.obs.includes(obs))return;
   if((obs.audios||[]).length>=5){alert("Limite de 5 gravações por ave.");render();return}
   if(!blob||blob.size<500){alert("A gravação ficou vazia. Nenhum áudio foi anexado.");render();return}
-  let id="";try{await photoReady;if(!photoDB)throw new Error("Armazenamento de mídia indisponível");id="audio-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);await photoPut(id,blob);obs.audios=obs.audios||[];obs.audios.push({id,s:Math.round(milliseconds/1000)});if(!sv("bd_trips",trips)){obs.audios.pop();await photoDelete(id).catch(()=>{});throw new Error("O navegador não confirmou o salvamento")}}catch(e){if(id)await photoDelete(id).catch(()=>{});alert("Não foi possível guardar o áudio: "+(e.message||"libere espaço no navegador e tente novamente."));render();return}
+  let id="";try{await ensurePhotoDB();id="audio-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);await photoPut(id,blob);obs.audios=obs.audios||[];obs.audios.push({id,s:Math.round(milliseconds/1000)});if(!sv("bd_trips",trips)){obs.audios.pop();await photoDelete(id).catch(()=>{});throw new Error("O navegador não confirmou o salvamento")}}catch(e){if(id)await photoDelete(id).catch(()=>{});alert("Não foi possível guardar o áudio: "+(e.message||"libere espaço no navegador e tente novamente."));render();return}
   render();
 }
 async function attachAudio(tid,i,input){
@@ -521,17 +544,31 @@ function delAudio(tid,i,k){
   if(!confirm("Excluir esta gravação de áudio?"))return;
   const [audio]=obs.audios.splice(k,1);if(audio)photoDelete(audio.id).catch(()=>{});sv("bd_trips",trips);render();
 }
-async function delObs(id,i){const t=trips.find(x=>x.id===id);if(t&&t.obs){if(rec&&rec.tid===id&&rec.i===i)stopRec();const [x]=t.obs.splice(i,1);if(lastQ&&lastQ.tid===id){if(lastQ.i===i)lastQ=null;else if(lastQ.i>i)lastQ.i--}if(x&&x.photoId)await photoDelete(x.photoId).catch(()=>{});(x&&x.audios||[]).forEach(a=>photoDelete(a.id).catch(()=>{}));sv("bd_trips",trips);render()}}
+async function delObs(id,i){const t=trips.find(x=>x.id===id),x=t&&t.obs&&t.obs[i];if(!t||!x)return;if(!confirm(`Excluir o registro de “${x.sp}”? Esta ação não pode ser desfeita.`))return;if(editingObservation&&editingObservation.tripId===id&&editingObservation.index===i)cancelObsEdit();if(rec&&rec.tid===id&&rec.i===i)stopRec();t.obs.splice(i,1);if(!sv("bd_trips",trips)){t.obs.splice(i,0,x);alert("Não foi possível salvar a exclusão. O registro foi mantido; libere espaço no navegador e tente novamente.");render();return}if(lastQ&&lastQ.tid===id){if(lastQ.i===i)lastQ=null;else if(lastQ.i>i)lastQ.i--}if(x.photoId)await photoDelete(x.photoId).catch(()=>{});(x.audios||[]).forEach(a=>photoDelete(a.id).catch(()=>{}));render()}
+let listaGroups=[];
+function listaRecordHtml(r){
+  const t=r.trip,o=r.obs,place=[t.local,t.mun,t.uf].filter(Boolean).join(" · ");
+  return `<div class="sp obs-record"><div><b>${fmt(t.data)||"Data não informada"}</b> · ${esc(place||"Local não informado")} <span class="local-tag">${esc(t.tipo||"Saída")}</span></div><div class="sub">${o.countUnknown?"Quantidade não informada":`${o.n||1} indivíduo${(+o.n||1)===1?"":"s"}`}${o.lat&&o.lon?` · <a class="maplink" href="https://www.google.com/maps?q=${+o.lat},${+o.lon}" target="_blank" rel="noopener noreferrer">${esc(o.lat)}, ${esc(o.lon)} · mapa</a>`:""}</div>${o.nt?`<div class="sub">${esc(o.nt)}</div>`:""}${o.photoId?`<img class="obs-photo" data-photo="${esc(o.photoId)}" alt="Foto de ${esc(o.sp)}">`:o.foto?'<div class="sub">Mídia indicada na importação, sem foto anexada.</div>':""}${(o.audios||[]).length?audioHTML(t.id,r.index,o):""}<div class="acts"><button type="button" onclick="editObservation('${esc(t.id)}',${r.index})">Editar registro</button><button type="button" onclick="delObs('${esc(t.id)}',${r.index})">Excluir registro</button>${!(o.audios||[]).length?`<button type="button" onclick="tab('ag');openId='${esc(t.id)}';render()">Abrir saída / áudio</button>`:""}</div></div>`;
+}
+function loadListaOlder(details){
+  if(!details.open||details.dataset.loaded==="1")return;
+  const records=listaGroups[+details.dataset.group],box=details.querySelector(".species-records-body");if(!records||!box)return;
+  box.innerHTML=records.map(listaRecordHtml).join("");details.dataset.loaded="1";loadObservationPhotos();
+}
 function renderLista(){
-  const m={};
-  trips.filter(t=>t.status!=="Cancelada").forEach(t=>(t.obs||[]).forEach(o=>{
-    const k=o.sp.toLowerCase(),e=m[k]||(m[k]={sp:o.sp,n:0,unknown:0,s:new Set(),foto:0,last:null});
-    if(o.countUnknown)e.unknown++;else e.n+=o.n||1;e.s.add(t.id);if(o.foto)e.foto=1;
-    if(!e.last||t.data>=e.last.data)e.last={data:t.data,lat:o.lat,lon:o.lon};
+  const groups={};
+  trips.filter(t=>t.status!=="Cancelada").forEach(t=>(t.obs||[]).forEach((o,i)=>{
+    const name=String(o.sp||"Ave sem nome"),key=name.toLowerCase(),e=groups[key]||(groups[key]={sp:name,n:0,unknown:0,trips:new Set(),foto:false,last:null,records:[]});
+    if(o.countUnknown)e.unknown++;else e.n+=o.n||1;e.trips.add(t.id);if(o.foto||o.photoId)e.foto=true;
+    if(!e.last||String(t.data||"")>=e.last.data)e.last={data:String(t.data||""),lat:o.lat,lon:o.lon};
+    e.records.push({trip:t,obs:o,index:i});
   }));
-  const l=Object.values(m).sort((a,b)=>a.sp.localeCompare(b.sp,"pt")),f=l.filter(e=>e.foto).length;
-  $("s3").textContent=l.length;
-  $("lv").innerHTML=`<h2>${l.length} espécie${l.length===1?"":"s"} · ${f} fotografada${f===1?"":"s"}</h2>`+(l.length?l.map(e=>`<div class="sp"><b>${esc(e.sp)}</b>${e.foto?" 📷":""}<div class="sub">${ENN[e.sp]?esc(ENN[e.sp])+" · ":""}${e.n?`${e.n} indivíduo${e.n===1?"":"s"} informado${e.n===1?"":"s"}`:"Quantidade não informada"}${e.unknown?` · ${e.unknown} registro${e.unknown===1?"":"s"} sem contagem`:""} · ${e.s.size} saída${e.s.size>1?"s":""} · último: ${fmt(e.last.data)}${e.last.lat?` · <a href="https://www.google.com/maps?q=${+e.last.lat},${+e.last.lon}" target="_blank" rel="noopener noreferrer">mapa</a>`:""}</div></div>`).join(""):'<p class="sub">Registre aves nas suas saídas para montar a lista.</p>');
+  const list=Object.values(groups).sort((a,b)=>a.sp.localeCompare(b.sp,"pt")),photos=list.filter(e=>e.foto).length;listaGroups=[];
+  $("s3").textContent=list.length;
+  $("lv").innerHTML=`<h2>${list.length} espécie${list.length===1?"":"s"} · ${photos} com foto</h2>`+(list.length?list.map(e=>{
+    const records=e.records.slice().sort((a,b)=>String(b.trip.data||"").localeCompare(String(a.trip.data||""))),recent=records[0],older=records.slice(1),group=older.length?listaGroups.push(older)-1:-1;
+    return `<div class="sp"><b>${esc(e.sp)}</b>${e.foto?" 📷":""}<div class="sub">${ENN[e.sp]?esc(ENN[e.sp])+" · ":""}${e.n?`${e.n} indivíduo${e.n===1?"":"s"} informado${e.n===1?"":"s"}`:"Quantidade não informada"}${e.unknown?` · ${e.unknown} registro${e.unknown===1?"":"s"} sem contagem`:""} · ${e.trips.size} saída${e.trips.size===1?"":"s"} · último: ${fmt(e.last.data)}${e.last.lat&&e.last.lon?` · <a href="https://www.google.com/maps?q=${+e.last.lat},${+e.last.lon}" target="_blank" rel="noopener noreferrer">mapa</a>`:""}</div><div class="sub">Registro mais recente · editar ou excluir:</div>${listaRecordHtml(recent)}${older.length?`<details class="species-records" data-group="${group}" ontoggle="loadListaOlder(this)"><summary>Ver ${older.length} registro${older.length===1?"":"s"} anterior${older.length===1?"":"es"}</summary><div class="species-records-body"></div></details>`:""}</div>`;
+  }).join(""):'<p class="sub">Registre aves nas suas saídas para montar a lista.</p>');
 }
 function renderRes(){
   const q=$("q").value.toLowerCase().trim(),l=RES.filter(a=>!q||a.slice(0,8).join(" ").toLowerCase().includes(q));
