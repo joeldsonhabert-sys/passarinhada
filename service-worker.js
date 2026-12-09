@@ -1,6 +1,5 @@
-// Passarinhadas - Service Worker v1
-// Cache-first para o app (offline-first), rede para tiles do mapa e links externos.
-const CACHE = 'passarinhadas-v1';
+// Passarinhadas - Service Worker v2 (rodapé com versão 1.0.0)
+const CACHE = 'passarinhadas-v2';
 const CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
