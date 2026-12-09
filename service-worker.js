@@ -1,5 +1,5 @@
-// Passarinhadas - Service Worker v4 (relatório mostra alvo que faltou, versão 1.1.1)
-const CACHE = 'passarinhadas-v4';
+// Passarinhadas - Service Worker v5 (relatório destaca surpresas, versão 1.1.2)
+const CACHE = 'passarinhadas-v5';
 const CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
