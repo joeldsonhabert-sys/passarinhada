@@ -67,6 +67,34 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
   .map-controls{align-items:end}.map-controls>div{flex:1;min-width:180px}.soft-note{font-size:12px;color:var(--muted);line-height:1.5}.map-nav{align-items:center;margin:8px 0}.map-nav button{min-width:46px}.map-hint{font-size:12px;color:var(--muted);margin:4px 0 8px}.muni-scroll{overflow-x:auto}.muni-table{width:100%;border-collapse:collapse;min-width:410px;font-size:13px}.muni-table th,.muni-table td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:right}.muni-table th:first-child,.muni-table td:first-child{text-align:left}.muni-table thead{color:var(--mut);font-size:12px}.muni-table tfoot{font-weight:700;background:var(--soft)}.muni-table .no-geo td{color:var(--mut);font-style:italic}
   @media(max-width:600px){.bird-map{height:340px}.map-controls>div{min-width:100%}.species-form .row>div{min-width:100%}}
 </style>
+
+<style>
+.report-modal{position:fixed;inset:0;background:rgba(20,25,15,.55);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:18px 10px;overflow:auto}
+.report-modal.hide{display:none}
+.report-sheet{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:16px;max-width:680px;width:100%;padding:20px;margin:auto}
+.report-sheet h2{font-size:20px;margin:2px 0 4px}
+.report-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.report-stats div{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.report-stats b{display:block;font-size:20px}
+.report-stats span{font-size:12px;color:var(--mut)}
+.report-list{margin:10px 0 0;padding:0;list-style:none}
+.report-list li{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.report-list li:last-child{border-bottom:0}
+.report-list .qty{margin-left:auto;white-space:nowrap;font-weight:700}
+.report-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.report-photos figure{margin:0}
+.report-photos img{width:100%;height:110px;object-fit:cover;border-radius:10px;display:block}
+.report-photos figcaption{font-size:12px;color:var(--mut);margin-top:4px}
+.report-actions{position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;background:var(--card);padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.report-actions .spacer{flex:1}
+@media(max-width:520px){.report-photos{grid-template-columns:repeat(2,1fr)}}
+@media print{
+  body{background:#fff}
+  .w,#lb,.report-actions{display:none!important}
+  .report-modal{position:static;display:block!important;background:#fff;padding:0;overflow:visible}
+  .report-sheet{border:0;max-width:none;padding:0}
+}
+</style>
 </head>
 <body>
 <div class="w">
@@ -250,13 +278,28 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.0.0</span> · Roraima</footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.0</span> · Roraima</footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
+<div id="report-modal" class="report-modal hide" role="dialog" aria-label="Relatório da saída">
+  <div class="report-sheet">
+    <div class="report-actions">
+      <button type="button" class="pri" id="report-wa">Enviar no WhatsApp</button>
+      <button type="button" id="report-copy">Copiar texto</button>
+      <button type="button" id="report-print">Imprimir / PDF</button>
+      <span class="spacer"></span>
+      <button type="button" id="report-close">Fechar</button>
+    </div>
+    <div id="report-content"></div>
+    <div id="report-msg" class="sub" role="status" aria-live="polite" style="margin-top:10px"></div>
+  </div>
+</div>
+
+
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.0.0";
+const APP_VERSION="1.1.0";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -632,7 +675,7 @@ function render(){
   const tot=l.length;l=l.slice(0,lim);
   $("list").innerHTML=l.length?l.map(t=>{
     const link=wa(t),past=t.data<h&&t.status==="Agendada",map=t.lat&&t.lon?`<a class="maplink" href="https://www.google.com/maps?q=${+t.lat},${+t.lon}" target="_blank" rel="noopener noreferrer">Ver mapa do ponto</a>`:"";
-    return `<div class="card trip${past?" past":""}"><div class="row" style="justify-content:space-between;align-items:center"><b>${fmt(t.data)} · ${esc(t.hora)}</b><span class="badge" style="flex:0 0 auto">${esc(t.tipo)} · ${esc(t.status)}</span></div><h3>${esc(t.cliente||"Saída pessoal")}${t.tipo==="Cliente"?` <span class="sub">· ${t.pessoas||1} pessoa${(+t.pessoas||1)>1?"s":""}</span>`:""}</h3><div class="sub">${esc([t.local,t.mun,t.uf].filter(Boolean).join(" · "))}</div>${map?`<div>${map}</div>`:""}${t.alvos?`<div class="chips">${t.alvos.split(",").map(a=>`<span class="chip">${esc(a.trim())}</span>`).join("")}</div>`:""}${t.notas?`<p class="sub" style="margin:8px 0 0">${esc(t.notas)}</p>`:""}<div class="acts">${link?`<a class="btn" href="${link}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`:""}${t.status==="Agendada"?`<button onclick="done('${t.id}')">Concluir</button>`:""}<button onclick="tog('${t.id}')">Aves (${(t.obs||[]).length})</button><button onclick="edit('${t.id}')">Editar</button><button onclick="del('${t.id}',this)">Excluir</button></div>${openId===t.id?panel(t):""}</div>`}).join("")+(tot>lim?`<button style="width:100%;margin-bottom:12px" onclick="lim+=40;render()">Mostrar mais (${tot-lim})</button>`:""):'<div class="card sub">Nenhuma saída nesta visualização.</div>';
+    return `<div class="card trip${past?" past":""}"><div class="row" style="justify-content:space-between;align-items:center"><b>${fmt(t.data)} · ${esc(t.hora)}</b><span class="badge" style="flex:0 0 auto">${esc(t.tipo)} · ${esc(t.status)}</span></div><h3>${esc(t.cliente||"Saída pessoal")}${t.tipo==="Cliente"?` <span class="sub">· ${t.pessoas||1} pessoa${(+t.pessoas||1)>1?"s":""}</span>`:""}</h3><div class="sub">${esc([t.local,t.mun,t.uf].filter(Boolean).join(" · "))}</div>${map?`<div>${map}</div>`:""}${t.alvos?`<div class="chips">${t.alvos.split(",").map(a=>`<span class="chip">${esc(a.trim())}</span>`).join("")}</div>`:""}${t.notas?`<p class="sub" style="margin:8px 0 0">${esc(t.notas)}</p>`:""}<div class="acts">${link?`<a class="btn" href="${link}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`:""}${t.status==="Agendada"?`<button onclick="done('${t.id}')">Concluir</button>`:""}<button onclick="tog('${t.id}')">Aves (${(t.obs||[]).length})</button>${(t.obs||[]).length?`<button onclick="openReport('${t.id}')">Relatório</button>`:""}<button onclick="edit('${t.id}')">Editar</button><button onclick="del('${t.id}',this)">Excluir</button></div>${openId===t.id?panel(t):""}</div>`}).join("")+(tot>lim?`<button style="width:100%;margin-bottom:12px" onclick="lim+=40;render()">Mostrar mais (${tot-lim})</button>`:""):'<div class="card sub">Nenhuma saída nesta visualização.</div>';
   refreshQRec();loadObservationPhotos();if(!$('map').classList.contains('hide'))renderMap();
 }
 function renderMig(){
@@ -793,6 +836,112 @@ function renderLista(){
     return `<div class="sp"><b>${esc(e.sp)}</b>${e.foto?" 📷":""}<div class="sub">${(findSpecies(e.sp)?.en||ENN[e.sp])?esc(findSpecies(e.sp)?.en||ENN[e.sp])+" · ":""}${e.n?`${e.n} indivíduo${e.n===1?"":"s"} informado${e.n===1?"":"s"}`:"Quantidade não informada"}${e.unknown?` · ${e.unknown} registro${e.unknown===1?"":"s"} sem contagem`:""} · ${e.trips.size} saída${e.trips.size===1?"":"s"} · último: ${fmt(e.last.data)}${e.last.lat&&e.last.lon?` · <a href="https://www.google.com/maps?q=${+e.last.lat},${+e.last.lon}" target="_blank" rel="noopener noreferrer">mapa</a>`:""}</div><div class="sub">Registro mais recente · editar ou excluir:</div>${listaRecordHtml(recent)}${older.length?`<details class="species-records" data-group="${group}" ontoggle="loadListaOlder(this)"><summary>Ver ${older.length} registro${older.length===1?"":"s"} anterior${older.length===1?"":"es"}</summary><div class="species-records-body"></div></details>`:""}</div>`;
   }).join(""):'<p class="sub">Registre aves nas suas saídas para montar a lista.</p>');
 }
+
+let reportTripId=null,reportText="";
+function reportGroups(t){
+  const m=new Map();
+  (t.obs||[]).forEach(o=>{
+    const cat=findSpecies(o.scientific||o.sp)||findSpecies(o.sp);
+    const name=cat?cat.pt:(o.sp||"Ave sem nome");
+    const key=cat?("s:"+normHead(cat.sci||cat.pt)):("n:"+normHead(o.sp||""));
+    const e=m.get(key)||{key,name,sci:cat?cat.sci:(o.scientific||""),en:cat?cat.en:"",n:0,unknown:false,photos:0,audios:0,notes:[],isFirst:false};
+    if(o.countUnknown)e.unknown=true; else e.n+=(o.n||1);
+    if(o.photoId)e.photos++;
+    e.audios+=(o.audios||[]).length;
+    if(o.nt)e.notes.push(o.nt);
+    m.set(key,e);
+  });
+  const groups=[...m.values()].sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
+  const seen=new Set();
+  trips.filter(x=>x.id!==t.id&&x.status!=="Cancelada"&&x.data&&t.data&&x.data<t.data).forEach(x=>(x.obs||[]).forEach(o=>{
+    const cat=findSpecies(o.scientific||o.sp)||findSpecies(o.sp);
+    seen.add(cat?("s:"+normHead(cat.sci||cat.pt)):("n:"+normHead(o.sp||"")));
+  }));
+  groups.forEach(g=>{g.isFirst=!seen.has(g.key)});
+  return groups;
+}
+function reportTargets(t,groups){
+  const alvos=(t.alvos||"").split(",").map(s=>s.trim()).filter(Boolean);
+  if(!alvos.length)return null;
+  const found=alvos.map(a=>{
+    const cat=findSpecies(a);
+    const hit=groups.find(g=>normHead(g.name)===normHead(a)||(cat&&normHead(g.sci)===normHead(cat.sci))||normHead(g.sci)===normHead(a));
+    return {name:a,seen:!!hit};
+  });
+  return {list:found,seen:found.filter(x=>x.seen).length,total:found.length};
+}
+function reportTextFor(t,groups,targets){
+  const total=groups.reduce((s,g)=>s+(g.unknown?0:g.n),0);
+  const lines=[];
+  lines.push(`Olá${t.cliente?", "+t.cliente:""}! Aqui está o relatório da sua passarinhada 🐦`);
+  lines.push("");
+  lines.push(`📅 ${fmt(t.data)||"Data não informada"} · ${t.hora||""}`);
+  lines.push(`📍 ${[t.local,t.mun,t.uf].filter(Boolean).join(" · ")||"Local não informado"}`);
+  lines.push(`🦜 ${groups.length} espécie${groups.length===1?"":"s"} · ${total} indivíduo${total===1?"":"s"}`);
+  if(targets)lines.push(`🎯 Aves-alvo vistas: ${targets.seen} de ${targets.total}`);
+  const firsts=groups.filter(g=>g.isFirst);
+  if(firsts.length)lines.push(`✨ Primeiro registro no Passarinhadas: ${firsts.map(g=>g.name).join(", ")}`);
+  lines.push("");
+  lines.push("📋 Lista de aves:");
+  groups.forEach((g,i)=>{lines.push(`${i+1}. ${g.name}${g.n?` — ${g.n}`:""}${g.sci?` (${g.sci})`:""}${g.isFirst?" ✨":""}`)});
+  if(t.notas){lines.push("");lines.push(`📝 Observações: ${t.notas}`)}
+  if(t.lat&&t.lon){lines.push("");lines.push(`🗺️ Ponto: https://www.google.com/maps?q=${+t.lat},${+t.lon}`)}
+  lines.push("");
+  lines.push("Obrigado por passarinhar com a gente! — Passarinhadas · Roraima");
+  return lines.join("\n");
+}
+function openReport(id){
+  const t=trips.find(x=>x.id===id);if(!t)return;
+  reportTripId=id;
+  const groups=reportGroups(t),targets=reportTargets(t,groups);
+  const total=groups.reduce((s,g)=>s+(g.unknown?0:g.n),0);
+  const photos=groups.reduce((s,g)=>s+g.photos,0),audios=groups.reduce((s,g)=>s+g.audios,0);
+  const firsts=groups.filter(g=>g.isFirst);
+  const photoGroups=groups.filter(g=>g.photos);
+  const place=[t.local,t.mun,t.uf].filter(Boolean).join(" · ");
+  reportText=reportTextFor(t,groups,targets);
+  $("report-content").innerHTML=`
+    <div class="sub">PASSARINHADAS · RORAIMA</div>
+    <h2>Relatório da passarinhada</h2>
+    <div><b>${esc(t.cliente||"Saída pessoal")}</b>${t.tipo==="Cliente"&&t.pessoas?` · ${t.pessoas} pessoa${(+t.pessoas)>1?"s":""}`:""}</div>
+    <div class="sub">${esc(fmt(t.data)||"Data não informada")}${t.hora?` · ${esc(t.hora)}`:""}${place?` · ${esc(place)}`:""}</div>
+    <div class="report-stats">
+      <div><b>${groups.length}</b><span>espécies</span></div>
+      <div><b>${total}</b><span>indivíduos</span></div>
+      <div><b>${photos}</b><span>foto${photos===1?"":"s"} · ${audios} áudio${audios===1?"":"s"}</span></div>
+    </div>
+    ${targets?`<p><b>Aves-alvo:</b> ${targets.seen} de ${targets.total} vistas — ${targets.list.map(x=>`${x.seen?"✓":"○"} ${esc(x.name)}`).join(" · ")}</p>`:""}
+    ${firsts.length?`<p><b>✨ Primeiro registro no Passarinhadas:</b> ${firsts.map(g=>esc(g.name)).join(", ")}</p>`:""}
+    ${groups.length?`<h2 style="margin-top:14px">Lista de aves</h2><ul class="report-list">${groups.map(g=>`<li><div><b>${esc(g.name)}</b>${g.sci?` <i>${esc(g.sci)}</i>`:""}${g.en?`<div class="sub">${esc(g.en)}</div>`:""}${g.isFirst?` <span class="badge">primeiro registro</span>`:""}${g.photos?` <span class="badge">📷 foto</span>`:""}${g.audios?` <span class="badge">🎙 ${g.audios} áudio${g.audios===1?"":"s"}</span>`:""}${g.notes.length?`<div class="sub">${esc(g.notes.join(" · "))}</div>`:""}</div><span class="qty">${g.unknown?"—":g.n}</span></li>`).join("")}</ul>`:`<p class="sub">Nenhuma ave registrada nesta saída ainda.</p>`}
+    ${photoGroups.length?`<h2 style="margin-top:14px">Fotos da saída</h2><div class="report-photos">${photoGroups.slice(0,6).map(g=>{const o=(t.obs||[]).find(x=>x.photoId&&((findSpecies(x.scientific||x.sp)||{}).pt===g.name||x.sp===g.name));return o?`<figure><img class="obs-photo" data-photo="${esc(o.photoId)}" alt="Foto de ${esc(g.name)}"><figcaption>${esc(g.name)}</figcaption></figure>`:""}).join("")}</div>`:""}
+    ${t.notas?`<p style="margin-top:14px"><b>Observações:</b> ${esc(t.notas)}</p>`:""}
+    ${t.lat&&t.lon?`<p><a href="https://www.google.com/maps?q=${+t.lat},${+t.lon}" target="_blank" rel="noopener noreferrer">Ver ponto no mapa</a></p>`:""}
+    <p class="sub" style="margin-top:14px">Gerado no Passarinhadas · ${esc(fmt(t.data)||"")} · “Primeiro registro” significa a primeira vez que a espécie aparece nos registros deste app, não necessariamente a primeira vez que o cliente a viu.</p>`;
+  $("report-msg").textContent="";
+  $("report-modal").classList.remove("hide");
+  loadObservationPhotos();
+  $("report-content").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeReport(){$("report-modal").classList.add("hide");reportTripId=null}
+async function copyReportText(){
+  try{await navigator.clipboard.writeText(reportText);$("report-msg").textContent="Texto do relatório copiado. Cole no WhatsApp ou onde quiser."}
+  catch(e){const ta=document.createElement("textarea");ta.value=reportText;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");$("report-msg").textContent="Texto do relatório copiado."}catch(_){$("report-msg").textContent="Não foi possível copiar automaticamente. Selecione o texto do relatório e copie."}ta.remove()}
+}
+function sendReportWhatsApp(){
+  const t=trips.find(x=>x.id===reportTripId);if(!t)return;
+  const n=(t.tel||"").replace(/\D/g,"");
+  if(!n){copyReportText();$("report-msg").textContent="Sem WhatsApp cadastrado para este cliente. Texto copiado — cole na conversa dele.";return}
+  const num=n.length<=11?"55"+n:n;
+  window.open("https://wa.me/"+num+"?text="+encodeURIComponent(reportText),"_blank","noopener");
+}
+document.addEventListener("click",e=>{
+  if(e.target&&e.target.id==="report-close")closeReport();
+  if(e.target&&e.target.id==="report-copy")copyReportText();
+  if(e.target&&e.target.id==="report-print")window.print();
+  if(e.target&&e.target.id==="report-wa")sendReportWhatsApp();
+  if(e.target&&e.target.id==="report-modal")closeReport();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeReport()});
 function zoom(im){if(!im.src)return;$("lbi").src=im.src;$("lb").classList.remove("hide")}
 function closeZoom(){$("lb").classList.add("hide");$("lbi").removeAttribute("src")}
 document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("img.obs-photo");if(im&&im.src)zoom(im)});
