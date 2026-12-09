@@ -278,7 +278,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.1</span> · Roraima</footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.2</span> · Roraima</footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -299,7 +299,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.1.1";
+const APP_VERSION="1.1.2";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -870,6 +870,13 @@ function reportTargets(t,groups){
   });
   return {list:found,seen:found.filter(x=>x.seen).length,total:found.length};
 }
+function reportSurprises(groups,targets){
+  if(!targets||!targets.list.length)return [];
+  return groups.filter(g=>!targets.list.some(a=>{
+    const cat=findSpecies(a.name);
+    return normHead(g.name)===normHead(a.name)||(cat&&normHead(g.sci)===normHead(cat.sci))||normHead(g.sci)===normHead(a.name);
+  })).map(g=>g.name);
+}
 function reportTextFor(t,groups,targets){
   const total=groups.reduce((s,g)=>s+(g.unknown?0:g.n),0);
   const lines=[];
@@ -878,7 +885,7 @@ function reportTextFor(t,groups,targets){
   lines.push(`📅 ${fmt(t.data)||"Data não informada"} · ${t.hora||""}`);
   lines.push(`📍 ${[t.local,t.mun,t.uf].filter(Boolean).join(" · ")||"Local não informado"}`);
   lines.push(`🦜 ${groups.length} espécie${groups.length===1?"":"s"} · ${total} indivíduo${total===1?"":"s"}`);
-  if(targets){lines.push(`🎯 Aves-alvo vistas: ${targets.seen} de ${targets.total}`);const missed=targets.list.filter(x=>!x.seen).map(x=>x.name);if(missed.length)lines.push(`📌 Ficou para a próxima: ${missed.join(", ")}`);}
+  if(targets){lines.push(`🎯 Aves-alvo vistas: ${targets.seen} de ${targets.total}`);const missed=targets.list.filter(x=>!x.seen).map(x=>x.name);if(missed.length)lines.push(`📌 Ficou para a próxima: ${missed.join(", ")}`);const surprises=reportSurprises(groups,targets);if(surprises.length)lines.push(`🎁 Surpresas da saída: ${surprises.join(", ")}`);}
   const firsts=groups.filter(g=>g.isFirst);
   if(firsts.length)lines.push(`✨ Primeiro registro no Passarinhadas: ${firsts.map(g=>g.name).join(", ")}`);
   lines.push("");
@@ -911,6 +918,7 @@ function openReport(id){
       <div><b>${photos}</b><span>foto${photos===1?"":"s"} · ${audios} áudio${audios===1?"":"s"}</span></div>
     </div>
     ${targets?`<p><b>Aves-alvo:</b> ${targets.seen} de ${targets.total} vistas — ${targets.list.map(x=>`${x.seen?"✓":"○"} ${esc(x.name)}`).join(" · ")}</p>`:""}
+    ${(()=>{const s=reportSurprises(groups,targets);return s.length?`<p><b>🎁 Surpresas da saída:</b> aves que apareceram sem estar na lista de alvos — ${s.map(x=>esc(x)).join(", ")}</p>`:""})()}
     ${firsts.length?`<p><b>✨ Primeiro registro no Passarinhadas:</b> ${firsts.map(g=>esc(g.name)).join(", ")}</p>`:""}
     ${groups.length?`<h2 style="margin-top:14px">Lista de aves</h2><ul class="report-list">${groups.map(g=>`<li><div><b>${esc(g.name)}</b>${g.sci?` <i>${esc(g.sci)}</i>`:""}${g.en?`<div class="sub">${esc(g.en)}</div>`:""}${g.isFirst?` <span class="badge">primeiro registro</span>`:""}${g.photos?` <span class="badge">📷 foto</span>`:""}${g.audios?` <span class="badge">🎙 ${g.audios} áudio${g.audios===1?"":"s"}</span>`:""}${g.notes.length?`<div class="sub">${esc(g.notes.join(" · "))}</div>`:""}</div><span class="qty">${g.unknown?"—":g.n}</span></li>`).join("")}</ul>`:`<p class="sub">Nenhuma ave registrada nesta saída ainda.</p>`}
     ${photoGroups.length?`<h2 style="margin-top:14px">Fotos da saída</h2><div class="report-photos">${photoGroups.slice(0,6).map(g=>{const o=(t.obs||[]).find(x=>x.photoId&&((findSpecies(x.scientific||x.sp)||{}).pt===g.name||x.sp===g.name));return o?`<figure><img class="obs-photo" data-photo="${esc(o.photoId)}" alt="Foto de ${esc(g.name)}"><figcaption>${esc(g.name)}</figcaption></figure>`:""}).join("")}</div>`:""}
