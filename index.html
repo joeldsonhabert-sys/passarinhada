@@ -278,7 +278,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.0</span> · Roraima</footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.1</span> · Roraima</footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -299,7 +299,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.1.0";
+const APP_VERSION="1.1.1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -878,7 +878,7 @@ function reportTextFor(t,groups,targets){
   lines.push(`📅 ${fmt(t.data)||"Data não informada"} · ${t.hora||""}`);
   lines.push(`📍 ${[t.local,t.mun,t.uf].filter(Boolean).join(" · ")||"Local não informado"}`);
   lines.push(`🦜 ${groups.length} espécie${groups.length===1?"":"s"} · ${total} indivíduo${total===1?"":"s"}`);
-  if(targets)lines.push(`🎯 Aves-alvo vistas: ${targets.seen} de ${targets.total}`);
+  if(targets){lines.push(`🎯 Aves-alvo vistas: ${targets.seen} de ${targets.total}`);const missed=targets.list.filter(x=>!x.seen).map(x=>x.name);if(missed.length)lines.push(`📌 Ficou para a próxima: ${missed.join(", ")}`);}
   const firsts=groups.filter(g=>g.isFirst);
   if(firsts.length)lines.push(`✨ Primeiro registro no Passarinhadas: ${firsts.map(g=>g.name).join(", ")}`);
   lines.push("");
