@@ -1,5 +1,5 @@
-// Passarinhadas - Service Worker v2 (rodapé com versão 1.0.0)
-const CACHE = 'passarinhadas-v2';
+// Passarinhadas - Service Worker v3 (relatório da saída, versão 1.1.0)
+const CACHE = 'passarinhadas-v3';
 const CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -9,7 +9,6 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  // Tiles do mapa e APIs externas: rede primeiro, sem encher o cache
   if (url.hostname.includes('arcgisonline.com') || url.hostname.includes('ibge.gov.br')) {
     return;
   }
