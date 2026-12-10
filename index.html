@@ -278,7 +278,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.4</span> · Roraima</footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.5</span> · Roraima</footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -300,7 +300,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
   <div class="report-sheet">
     <h2>Escolher o ponto no mapa</h2>
     <p class="sub">Arraste para mover, use os botões +/− ou a roda do mouse para aproximar. Toque no ponto desejado no mapa de satélite para marcar o alfinete. O nome do local continua sendo digitado no formulário.</p>
-    <div class="acts map-nav" aria-label="Controles de zoom do mapa"><button type="button" aria-label="Aproximar mapa" onclick="zoomPicker(1.35)">+</button><button type="button" aria-label="Afastar mapa" onclick="zoomPicker(1/1.35)">−</button><button type="button" onclick="resetPickerView();drawPickerMap()">Recentrar mapa</button></div>
+    <div class="acts map-nav" aria-label="Controles de zoom do mapa"><button type="button" aria-label="Aproximar mapa" onclick="zoomPicker(2)">+</button><button type="button" aria-label="Afastar mapa" onclick="zoomPicker(1/2)">−</button><button type="button" onclick="resetPickerView();drawPickerMap()">Recentrar mapa</button></div>
     <canvas id="pickerCanvas" class="bird-map" tabindex="0" aria-label="Mapa de satélite de Roraima; toque no ponto desejado para marcá-lo"></canvas>
     <div id="picker-coords" class="sub" aria-live="polite" style="margin-top:8px">Toque no mapa para marcar o ponto.</div>
     <p class="sub">A imagem de satélite precisa de internet na primeira vez; sem internet, use o botão “Usar GPS para o ponto”.</p>
@@ -310,7 +310,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.1.4";
+const APP_VERSION="1.1.5";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -456,7 +456,7 @@ async function drawPickerMap(){
   const canvas=$("pickerCanvas");if(!canvas)return;const drawId=++pickerDrawId;
   const width=Math.max(320,Math.round(canvas.clientWidth||800)),height=Math.max(320,Math.round(canvas.clientHeight||420)),ratio=Math.max(1,window.devicePixelRatio||1);
   canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);const ctx=canvas.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);
-  const rr=UF_GEO.find(f=>f.uf==="RR"),b=geometryBounds(rr),padX=(b.maxX-b.minX)*0.08,padY=(b.maxY-b.minY)*0.08,minX=b.minX-padX,maxX=b.maxX+padX,minY=b.minY-padY,maxY=b.maxY+padY,spanX=Math.max(.0001,maxX-minX),spanY=Math.max(.0001,maxY-minY),fit=Math.min((width-36)/(spanX*256),(height-68)/(spanY*256)),zoom=Math.max(1,Math.min(12,pickerView.zoom)),z=Math.max(2,Math.min(17,Math.floor(Math.log2(Math.max(1,fit*zoom))))),worldSize=256*Math.pow(2,z),scale=fit*zoom/Math.pow(2,z),pixelScale=worldSize*scale,center=mapMercator(pickerCenter.lon,pickerCenter.lat),centerScreenY=(height-22)/2,dx=width/2-center.x*pixelScale+pickerView.panX,dy=centerScreenY-center.y*pixelScale+pickerView.panY;
+  const rr=UF_GEO.find(f=>f.uf==="RR"),b=geometryBounds(rr),padX=(b.maxX-b.minX)*0.08,padY=(b.maxY-b.minY)*0.08,minX=b.minX-padX,maxX=b.maxX+padX,minY=b.minY-padY,maxY=b.maxY+padY,spanX=Math.max(.0001,maxX-minX),spanY=Math.max(.0001,maxY-minY),fit=Math.min((width-36)/(spanX*256),(height-68)/(spanY*256)),zoom=Math.max(1,Math.min(2048,pickerView.zoom)),z=Math.max(2,Math.min(17,Math.floor(Math.log2(Math.max(1,fit*zoom))))),worldSize=256*Math.pow(2,z),scale=fit*zoom/Math.pow(2,z),pixelScale=worldSize*scale,center=mapMercator(pickerCenter.lon,pickerCenter.lat),centerScreenY=(height-22)/2,dx=width/2-center.x*pixelScale+pickerView.panX,dy=centerScreenY-center.y*pixelScale+pickerView.panY;
   const tileSize=256*scale,n=Math.pow(2,z),x0=Math.max(0,Math.floor((0-dx)/tileSize)),x1=Math.min(n-1,Math.floor((width-dx)/tileSize)),y0=Math.max(0,Math.floor((0-dy)/tileSize)),y1=Math.min(n-1,Math.floor((height-dy)/tileSize)),requests=[];
   for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)requests.push({x:tx,y:ty,p:tileImage(z,tx,ty)});
   const tilesReady=Promise.all(requests.map(t=>t.p)),hasTiles=await Promise.race([tilesReady.then(()=>true),new Promise(resolve=>setTimeout(()=>resolve(false),450))]);
@@ -473,7 +473,7 @@ async function drawPickerMap(){
 function resetPickerView(){pickerView={zoom:1,panX:0,panY:0}}
 function zoomPicker(factor,x,y){
   if(!pickerTransform){drawPickerMap();return}const t=pickerTransform,rect=$("pickerCanvas").getBoundingClientRect();x=Number.isFinite(x)?x-rect.left:t.width/2;y=Number.isFinite(y)?y-rect.top:t.centerScreenY;
-  const next=Math.max(1,Math.min(12,pickerView.zoom*factor));if(Math.abs(next-pickerView.zoom)<.001)return;const ratio=next/pickerView.zoom,scale=t.pixelScale*ratio,worldX=(x-t.dx)/t.pixelScale,worldY=(y-t.dy)/t.pixelScale;
+  const next=Math.max(1,Math.min(2048,pickerView.zoom*factor));if(Math.abs(next-pickerView.zoom)<.001)return;const ratio=next/pickerView.zoom,scale=t.pixelScale*ratio,worldX=(x-t.dx)/t.pixelScale,worldY=(y-t.dy)/t.pixelScale;
   pickerView.panX=x-t.width/2-(worldX-t.centerX)*scale;pickerView.panY=y-t.centerScreenY-(worldY-t.centerY)*scale;pickerView.zoom=next;drawPickerMap();
 }
 function openPointPicker(){
@@ -487,6 +487,7 @@ function openPointPicker(){
     c.addEventListener("pointerup",endPick);c.addEventListener("pointercancel",endPick);
     c.addEventListener("click",e=>{if(pickerDragMoved){pickerDragMoved=false;return}if(!pickerTransform)return;const rect=c.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,t=pickerTransform,ll=mapInverseMercator((x-t.dx)/t.pixelScale,(y-t.dy)/t.pixelScale);if(!validCoords(ll.lat,ll.lon))return;pickerPoint={lat:+ll.lat.toFixed(6),lon:+ll.lon.toFixed(6)};pickerCenter={lat:pickerPoint.lat,lon:pickerPoint.lon};drawPickerMap()});
     c.addEventListener("wheel",e=>{e.preventDefault();zoomPicker(Math.exp(Math.max(-1.2,Math.min(1.2,-e.deltaY*.0015))),e.clientX,e.clientY)},{passive:false});
+    c.addEventListener("dblclick",e=>{e.preventDefault();zoomPicker(2,e.clientX,e.clientY)});
   }
   requestAnimationFrame(()=>drawPickerMap());
 }
