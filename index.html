@@ -149,7 +149,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
           <div><label for="tla">Latitude do ponto (opcional)</label><input id="tla" inputmode="decimal" placeholder="2.8235"></div>
           <div><label for="tlo">Longitude do ponto (opcional)</label><input id="tlo" inputmode="decimal" placeholder="-60.6758"></div>
         </div>
-        <div class="acts" style="margin-top:4px"><button type="button" onclick="gpsTrip(this)">Usar GPS para o ponto</button></div>
+        <div class="acts" style="margin-top:4px"><button type="button" onclick="gpsTrip(this)">Usar GPS para o ponto</button><button type="button" onclick="openPointPicker()">Escolher no mapa</button></div>
         <label for="al">Aves-alvo</label>
         <input id="al" list="spl" autocomplete="off" placeholder="Digite uma espécie; use vírgulas para várias" oninput="renderTargetHabitats()">
         <div id="target-habitats" class="target-habitats" aria-live="polite"></div>
@@ -278,7 +278,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.3</span> · Roraima</footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.4</span> · Roraima</footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -296,10 +296,21 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
   </div>
 </div>
 
+<div id="picker-modal" class="report-modal hide" role="dialog" aria-label="Escolher o ponto no mapa">
+  <div class="report-sheet">
+    <h2>Escolher o ponto no mapa</h2>
+    <p class="sub">Arraste para mover, use os botões +/− ou a roda do mouse para aproximar. Toque no ponto desejado no mapa de satélite para marcar o alfinete. O nome do local continua sendo digitado no formulário.</p>
+    <div class="acts map-nav" aria-label="Controles de zoom do mapa"><button type="button" aria-label="Aproximar mapa" onclick="zoomPicker(1.35)">+</button><button type="button" aria-label="Afastar mapa" onclick="zoomPicker(1/1.35)">−</button><button type="button" onclick="resetPickerView();drawPickerMap()">Recentrar mapa</button></div>
+    <canvas id="pickerCanvas" class="bird-map" tabindex="0" aria-label="Mapa de satélite de Roraima; toque no ponto desejado para marcá-lo"></canvas>
+    <div id="picker-coords" class="sub" aria-live="polite" style="margin-top:8px">Toque no mapa para marcar o ponto.</div>
+    <p class="sub">A imagem de satélite precisa de internet na primeira vez; sem internet, use o botão “Usar GPS para o ponto”.</p>
+    <div class="acts"><button type="button" class="pri" onclick="usePickedPoint()">Usar este ponto</button><button type="button" onclick="closePointPicker()">Cancelar</button></div>
+  </div>
+</div>
 
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.1.3";
+const APP_VERSION="1.1.4";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -439,6 +450,48 @@ function previewPhoto(input){const box=$("o-preview");box.innerHTML="";const f=i
 async function loadObservationPhotos(){photoUrls.forEach(u=>URL.revokeObjectURL(u));photoUrls=[];try{await photoReady}catch(e){}const media=[...document.querySelectorAll("img[data-photo],audio[data-audio]")];if(!photoDB){media.filter(x=>x.tagName==="AUDIO").forEach(markMissingAudio);return}for(const el of media){try{const id=el.dataset.photo||el.dataset.audio,blob=await photoGet(id);if(blob&&el.isConnected){const u=URL.createObjectURL(blob);photoUrls.push(u);el.src=u}else if(el.isConnected){if(el.tagName==="AUDIO")markMissingAudio(el);else el.alt="A imagem não está disponível neste navegador"}}catch(e){if(el.tagName==="AUDIO"&&el.isConnected)markMissingAudio(el)}}}
 function markMissingAudio(el){el.removeAttribute("src");el.dataset.missing="true";const row=el.closest(".arow");if(row&&!row.querySelector(".audio-missing")){const note=document.createElement("span");note.className="audio-missing";note.textContent="Arquivo de áudio não encontrado neste navegador; tente restaurar um backup.";row.append(note)}}
 function gpsTrip(b){if(!navigator.geolocation){b.textContent="GPS indisponível";return}const label=b.textContent;b.textContent="Buscando localização…";navigator.geolocation.getCurrentPosition(p=>{$("tla").value=p.coords.latitude.toFixed(6);$("tlo").value=p.coords.longitude.toFixed(6);b.textContent=label},()=>{b.textContent="GPS indisponível: digite as coordenadas"},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+let pickerPoint=null,pickerCenter={lat:3.0,lon:-61.0},pickerView={zoom:1,panX:0,panY:0},pickerTransform=null,pickerDrawId=0,pickerPointer=null,pickerPointers=new Map(),pickerDragMoved=false,pickerRenderFrame=0,pickerWired=false;
+function pickerUpdateLabel(){const box=$("picker-coords");if(!box)return;box.textContent=pickerPoint?`Ponto marcado: ${pickerPoint.lat.toFixed(6)}, ${pickerPoint.lon.toFixed(6)} — toque em “Usar este ponto” para preencher o formulário.`:"Toque no mapa para marcar o ponto."}
+async function drawPickerMap(){
+  const canvas=$("pickerCanvas");if(!canvas)return;const drawId=++pickerDrawId;
+  const width=Math.max(320,Math.round(canvas.clientWidth||800)),height=Math.max(320,Math.round(canvas.clientHeight||420)),ratio=Math.max(1,window.devicePixelRatio||1);
+  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);const ctx=canvas.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);
+  const rr=UF_GEO.find(f=>f.uf==="RR"),b=geometryBounds(rr),padX=(b.maxX-b.minX)*0.08,padY=(b.maxY-b.minY)*0.08,minX=b.minX-padX,maxX=b.maxX+padX,minY=b.minY-padY,maxY=b.maxY+padY,spanX=Math.max(.0001,maxX-minX),spanY=Math.max(.0001,maxY-minY),fit=Math.min((width-36)/(spanX*256),(height-68)/(spanY*256)),zoom=Math.max(1,Math.min(12,pickerView.zoom)),z=Math.max(2,Math.min(17,Math.floor(Math.log2(Math.max(1,fit*zoom))))),worldSize=256*Math.pow(2,z),scale=fit*zoom/Math.pow(2,z),pixelScale=worldSize*scale,center=mapMercator(pickerCenter.lon,pickerCenter.lat),centerScreenY=(height-22)/2,dx=width/2-center.x*pixelScale+pickerView.panX,dy=centerScreenY-center.y*pixelScale+pickerView.panY;
+  const tileSize=256*scale,n=Math.pow(2,z),x0=Math.max(0,Math.floor((0-dx)/tileSize)),x1=Math.min(n-1,Math.floor((width-dx)/tileSize)),y0=Math.max(0,Math.floor((0-dy)/tileSize)),y1=Math.min(n-1,Math.floor((height-dy)/tileSize)),requests=[];
+  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)requests.push({x:tx,y:ty,p:tileImage(z,tx,ty)});
+  const tilesReady=Promise.all(requests.map(t=>t.p)),hasTiles=await Promise.race([tilesReady.then(()=>true),new Promise(resolve=>setTimeout(()=>resolve(false),450))]);
+  if(!hasTiles)tilesReady.then(()=>{if(drawId===pickerDrawId)drawPickerMap()});
+  if(drawId!==pickerDrawId)return;
+  ctx.fillStyle="#cddfdc";ctx.fillRect(0,0,width,height);
+  for(const t of requests){const img=mapTileCache.get(`${z}/${t.x}/${t.y}`);if(img)try{ctx.drawImage(img,dx+t.x*tileSize,dy+t.y*tileSize,tileSize,tileSize)}catch(e){}}
+  const project=(lon,lat)=>{const p=mapMercator(lon,lat);return{x:dx+p.x*pixelScale,y:dy+p.y*pixelScale}};
+  for(const feature of UF_GEO){ctx.beginPath();for(const poly of geometryPolygons(feature.geometry))for(const ring of poly){ring.forEach((c,i)=>{const p=project(c[0],c[1]);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)});ctx.closePath()}ctx.fillStyle=feature.uf==="RR"?"rgba(255,205,64,.18)":"rgba(18,53,57,.08)";try{ctx.fill("evenodd")}catch(e){ctx.fill()}ctx.strokeStyle=feature.uf==="RR"?"#ffcf46":"rgba(255,255,255,.88)";ctx.lineWidth=feature.uf==="RR"?2.2:1;ctx.stroke()}
+  if(pickerPoint){const p=project(pickerPoint.lon,pickerPoint.lat);ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);ctx.fillStyle="#ef553f";ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#fff";ctx.stroke();ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill()}
+  pickerTransform={width,height,pixelScale,dx,dy,centerX:center.x,centerY:center.y,centerScreenY};
+  pickerUpdateLabel();
+}
+function resetPickerView(){pickerView={zoom:1,panX:0,panY:0}}
+function zoomPicker(factor,x,y){
+  if(!pickerTransform){drawPickerMap();return}const t=pickerTransform,rect=$("pickerCanvas").getBoundingClientRect();x=Number.isFinite(x)?x-rect.left:t.width/2;y=Number.isFinite(y)?y-rect.top:t.centerScreenY;
+  const next=Math.max(1,Math.min(12,pickerView.zoom*factor));if(Math.abs(next-pickerView.zoom)<.001)return;const ratio=next/pickerView.zoom,scale=t.pixelScale*ratio,worldX=(x-t.dx)/t.pixelScale,worldY=(y-t.dy)/t.pixelScale;
+  pickerView.panX=x-t.width/2-(worldX-t.centerX)*scale;pickerView.panY=y-t.centerScreenY-(worldY-t.centerY)*scale;pickerView.zoom=next;drawPickerMap();
+}
+function openPointPicker(){
+  const la=parseFloat(($("tla").value||"").replace(",",".")),lo=parseFloat(($("tlo").value||"").replace(",","."));
+  if(validCoords(la,lo)){pickerPoint={lat:la,lon:lo};pickerCenter={lat:la,lon:lo}}else{pickerPoint=null;pickerCenter={lat:3.0,lon:-61.0}}
+  resetPickerView();$("picker-modal").classList.remove("hide");
+  if(!pickerWired){pickerWired=true;const c=$("pickerCanvas");
+    c.addEventListener("pointerdown",e=>{c.setPointerCapture?.(e.pointerId);pickerPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});pickerDragMoved=false;pickerPointer={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY}});
+    c.addEventListener("pointermove",e=>{if(!pickerPointers.has(e.pointerId))return;pickerPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!pickerPointer||pickerPointer.id!==e.pointerId)return;const dx=e.clientX-pickerPointer.x,dy=e.clientY-pickerPointer.y;if(Math.abs(e.clientX-pickerPointer.startX)+Math.abs(e.clientY-pickerPointer.startY)>5){pickerDragMoved=true;c.classList.add("dragging")}if(pickerDragMoved){pickerView.panX+=dx;pickerView.panY+=dy;pickerPointer.x=e.clientX;pickerPointer.y=e.clientY;if(!pickerRenderFrame)pickerRenderFrame=setTimeout(()=>{pickerRenderFrame=0;drawPickerMap()},55)}});
+    const endPick=e=>{if(e&&pickerPointers.has(e.pointerId))pickerPointers.delete(e.pointerId);if(!pickerPointers.size){pickerPointer=null;c.classList.remove("dragging");if(pickerDragMoved)setTimeout(()=>{pickerDragMoved=false},150)}};
+    c.addEventListener("pointerup",endPick);c.addEventListener("pointercancel",endPick);
+    c.addEventListener("click",e=>{if(pickerDragMoved){pickerDragMoved=false;return}if(!pickerTransform)return;const rect=c.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,t=pickerTransform,ll=mapInverseMercator((x-t.dx)/t.pixelScale,(y-t.dy)/t.pixelScale);if(!validCoords(ll.lat,ll.lon))return;pickerPoint={lat:+ll.lat.toFixed(6),lon:+ll.lon.toFixed(6)};pickerCenter={lat:pickerPoint.lat,lon:pickerPoint.lon};drawPickerMap()});
+    c.addEventListener("wheel",e=>{e.preventDefault();zoomPicker(Math.exp(Math.max(-1.2,Math.min(1.2,-e.deltaY*.0015))),e.clientX,e.clientY)},{passive:false});
+  }
+  requestAnimationFrame(()=>drawPickerMap());
+}
+function closePointPicker(){$("picker-modal").classList.add("hide")}
+function usePickedPoint(){if(!pickerPoint){pickerUpdateLabel();return}$("tla").value=pickerPoint.lat.toFixed(6);$("tlo").value=pickerPoint.lon.toFixed(6);closePointPicker();$("tla").scrollIntoView({behavior:"smooth",block:"center"})}
 function parseCSV(text){text=text.replace(/^\uFEFF/,"");const first=text.split(/\r?\n/,1)[0]||"",counts={",":0,";":0,"\t":0};let q=false;for(const c of first){if(c==='"')q=!q;else if(!q&&Object.prototype.hasOwnProperty.call(counts,c))counts[c]++}const delim=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(c===delim&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(x=>x.trim()))rows.push(row);return rows}
 const normHead=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 function parseBirdDate(s,dayFirst=false){s=String(s||"").trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;let m=s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);if(m){let a=+m[1],b=+m[2],y=+m[3],mo,day;if(dayFirst||a>12){day=a;mo=b}else{mo=a;day=b}if(mo<1||mo>12||day<1||day>31)return"";return `${y}-${pad(mo)}-${pad(day)}`}m=s.match(/^(\d{1,2})[\s.-]+([A-Za-zÀ-ÿ.]+)[\s,-]+(\d{4})$/);if(!m)return"";const key=normHead(m[2]).replace(/\./g,"").slice(0,3),months={jan:1,feb:2,fev:2,mar:3,apr:4,abr:4,may:5,mai:5,jun:6,jul:7,aug:8,ago:8,sep:9,set:9,oct:10,out:10,nov:11,dec:12,dez:12},mo=months[key],day=+m[1],y=+m[3];if(!mo||day<1||day>31)return"";return `${y}-${pad(mo)}-${pad(day)}`}
@@ -870,12 +923,15 @@ function reportTargets(t,groups){
   });
   return {list:found,seen:found.filter(x=>x.seen).length,total:found.length};
 }
-function reportSurprises(groups,targets){
-  if(!targets||!targets.list.length)return [];
-  return groups.filter(g=>!targets.list.some(a=>{
+function isTargetGroup(g,targets){
+  if(!targets||!targets.list.length)return false;
+  return targets.list.some(a=>{
     const cat=findSpecies(a.name);
     return normHead(g.name)===normHead(a.name)||(cat&&normHead(g.sci)===normHead(cat.sci))||normHead(g.sci)===normHead(a.name);
-  })).map(g=>g.name);
+  });
+}
+function reportListItem(g,withTarget){
+  return `<li><div><b>${withTarget?"🎯 ":""}${esc(g.name)}</b>${g.sci?` <i>${esc(g.sci)}</i>`:""}${g.en?`<div class="sub">${esc(g.en)}</div>`:""}${g.isFirst?` <span class="badge">primeiro registro</span>`:""}${g.photos?` <span class="badge">📷 foto</span>`:""}${g.audios?` <span class="badge">🎙 ${g.audios} áudio${g.audios===1?"":"s"}</span>`:""}${g.notes.length?`<div class="sub">${esc(g.notes.join(" · "))}</div>`:""}</div><span class="qty">${g.unknown?"—":g.n}</span></li>`;
 }
 function reportTextFor(t,groups,targets){
   const total=groups.reduce((s,g)=>s+(g.unknown?0:g.n),0);
@@ -885,12 +941,19 @@ function reportTextFor(t,groups,targets){
   lines.push(`📅 ${fmt(t.data)||"Data não informada"} · ${t.hora||""}`);
   lines.push(`📍 ${[t.local,t.mun,t.uf].filter(Boolean).join(" · ")||"Local não informado"}`);
   lines.push(`🦜 ${groups.length} espécie${groups.length===1?"":"s"} · ${total} indivíduo${total===1?"":"s"}`);
-  if(targets){lines.push(`🎯 Aves-alvo vistas: ${targets.seen} de ${targets.total}`);const missed=targets.list.filter(x=>!x.seen).map(x=>x.name);if(missed.length)lines.push(`📌 Ficou para a próxima: ${missed.join(", ")}`);const surprises=reportSurprises(groups,targets);if(surprises.length)lines.push(`🎁 Surpresas da saída: ${surprises.join(", ")}`);}
+  if(targets){lines.push(`🎯 Aves-alvo vistas: ${targets.seen} de ${targets.total}`);const missed=targets.list.filter(x=>!x.seen).map(x=>x.name);if(missed.length)lines.push(`📌 Ficou para a próxima: ${missed.join(", ")}`);}
   const firsts=groups.filter(g=>g.isFirst);
   if(firsts.length)lines.push(`✨ Primeiro registro no Passarinhadas: ${firsts.map(g=>g.name).join(", ")}`);
   lines.push("");
   lines.push("📋 Lista de aves:");
-  groups.forEach((g,i)=>{lines.push(`${i+1}. ${g.name}${g.n?` — ${g.n}`:""}${g.sci?` (${g.sci})`:""}${g.isFirst?" ✨":""}`)});
+  if(targets){
+    const tgs=groups.filter(g=>isTargetGroup(g,targets)),rest=groups.filter(g=>!isTargetGroup(g,targets));
+    if(tgs.length)lines.push("🎯 Aves-alvo:");
+    tgs.forEach((g,i)=>{lines.push(`${i+1}. 🎯 ${g.name}${g.n?` — ${g.n}`:""}${g.sci?` (${g.sci})`:""}${g.isFirst?" ✨":""}`)});
+    if(rest.length){lines.push("");lines.push("Demais espécies observadas no trajeto:");rest.forEach((g,i)=>{lines.push(`${i+1}. ${g.name}${g.n?` — ${g.n}`:""}${g.sci?` (${g.sci})`:""}${g.isFirst?" ✨":""}`)})}
+  }else{
+    groups.forEach((g,i)=>{lines.push(`${i+1}. ${g.name}${g.n?` — ${g.n}`:""}${g.sci?` (${g.sci})`:""}${g.isFirst?" ✨":""}`)});
+  }
   if(t.notas){lines.push("");lines.push(`📝 Observações: ${t.notas}`)}
   if(t.lat&&t.lon){lines.push("");lines.push(`🗺️ Ponto: https://www.google.com/maps?q=${+t.lat},${+t.lon}`)}
   lines.push("");
@@ -918,9 +981,8 @@ function openReport(id){
       <div><b>${photos}</b><span>foto${photos===1?"":"s"} · ${audios} áudio${audios===1?"":"s"}</span></div>
     </div>
     ${targets?`<p><b>Aves-alvo:</b> ${targets.seen} de ${targets.total} vistas — ${targets.list.map(x=>`${x.seen?"✓":"○"} ${esc(x.name)}`).join(" · ")}</p>`:""}
-    ${(()=>{const s=reportSurprises(groups,targets);return s.length?`<p><b>🎁 Surpresas da saída:</b> aves que apareceram sem estar na lista de alvos — ${s.map(x=>esc(x)).join(", ")}</p>`:""})()}
     ${firsts.length?`<p><b>✨ Primeiro registro no Passarinhadas:</b> ${firsts.map(g=>esc(g.name)).join(", ")}</p>`:""}
-    ${groups.length?`<h2 style="margin-top:14px">Lista de aves</h2><ul class="report-list">${groups.map(g=>`<li><div><b>${esc(g.name)}</b>${g.sci?` <i>${esc(g.sci)}</i>`:""}${g.en?`<div class="sub">${esc(g.en)}</div>`:""}${g.isFirst?` <span class="badge">primeiro registro</span>`:""}${g.photos?` <span class="badge">📷 foto</span>`:""}${g.audios?` <span class="badge">🎙 ${g.audios} áudio${g.audios===1?"":"s"}</span>`:""}${g.notes.length?`<div class="sub">${esc(g.notes.join(" · "))}</div>`:""}</div><span class="qty">${g.unknown?"—":g.n}</span></li>`).join("")}</ul>`:`<p class="sub">Nenhuma ave registrada nesta saída ainda.</p>`}
+    ${groups.length?(()=>{if(!targets)return `<h2 style="margin-top:14px">Lista de aves</h2><ul class="report-list">${groups.map(g=>reportListItem(g,false)).join("")}</ul>`;const tgs=groups.filter(g=>isTargetGroup(g,targets)),rest=groups.filter(g=>!isTargetGroup(g,targets));return `<h2 style="margin-top:14px">Lista de aves</h2>`+(tgs.length?`<h3 style="margin-top:10px">🎯 Aves-alvo</h3><ul class="report-list">${tgs.map(g=>reportListItem(g,true)).join("")}</ul>`:"")+(rest.length?`<h3 style="margin-top:14px">Demais espécies observadas no trajeto</h3><ul class="report-list">${rest.map(g=>reportListItem(g,false)).join("")}</ul>`:"")})():`<p class="sub">Nenhuma ave registrada nesta saída ainda.</p>`}
     ${photoGroups.length?`<h2 style="margin-top:14px">Fotos da saída</h2><div class="report-photos">${photoGroups.slice(0,6).map(g=>{const o=(t.obs||[]).find(x=>x.photoId&&((findSpecies(x.scientific||x.sp)||{}).pt===g.name||x.sp===g.name));return o?`<figure><img class="obs-photo" data-photo="${esc(o.photoId)}" alt="Foto de ${esc(g.name)}"><figcaption>${esc(g.name)}</figcaption></figure>`:""}).join("")}</div>`:""}
     ${t.notas?`<p style="margin-top:14px"><b>Observações:</b> ${esc(t.notas)}</p>`:""}
     ${t.lat&&t.lon?`<p><a href="https://www.google.com/maps?q=${+t.lat},${+t.lon}" target="_blank" rel="noopener noreferrer">Ver ponto no mapa</a></p>`:""}
@@ -948,8 +1010,9 @@ document.addEventListener("click",e=>{
   if(e.target&&e.target.id==="report-print")window.print();
   if(e.target&&e.target.id==="report-wa")sendReportWhatsApp();
   if(e.target&&e.target.id==="report-modal")closeReport();
+  if(e.target&&e.target.id==="picker-modal")closePointPicker();
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeReport()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeReport();closePointPicker()}});
 function zoom(im){if(!im.src)return;$("lbi").src=im.src;$("lb").classList.remove("hide")}
 function closeZoom(){$("lb").classList.add("hide");$("lbi").removeAttribute("src")}
 document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("img.obs-photo");if(im&&im.src)zoom(im)});
