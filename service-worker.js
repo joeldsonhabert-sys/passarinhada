@@ -1,5 +1,5 @@
-// Passarinhadas - Service Worker v6 (impressão sem mensagem de cópia, versão 1.1.3)
-const CACHE = 'passarinhadas-v6';
+// Passarinhadas - Service Worker v7 (relatório separado por alvos e escolha do ponto no mapa, versão 1.1.4)
+const CACHE = 'passarinhadas-v7';
 const CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
