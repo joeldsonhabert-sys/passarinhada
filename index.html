@@ -46,7 +46,7 @@ button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--lin
 a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--tx);text-decoration:none}
 #msg{font-size:13px;color:var(--bad);margin-top:8px}
 .past{opacity:.7}
-.header{display:flex;align-items:center;gap:12px;margin:6px 0 2px}.mark{width:44px;height:44px;display:grid;place-items:center;background:var(--pri);color:var(--ptx);border-radius:15px;font-size:23px;box-shadow:0 5px 16px #26371d20}.mark img{display:block;width:100%;height:100%;object-fit:contain}.notice{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--mut)}.photo-preview{display:flex;align-items:center;gap:10px;margin-top:8px}.photo-preview img{width:86px;height:68px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}.obs-photo{display:block;max-width:220px;max-height:180px;object-fit:cover;border-radius:10px;margin:8px 0;border:1px solid var(--line)}.maplink{color:var(--pri);font-weight:600}.obs-photo{cursor:zoom-in}#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}#lb.hide{display:none}#lb img{max-width:100%;max-height:100%;border-radius:8px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.filebox{padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--bg)}.soft-alert{padding:10px 12px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0;color:var(--mut);font-size:12px;margin:10px 0}.tabs{overflow-x:auto}.tabs button{min-width:78px}.local-tag{display:inline-block;padding:2px 7px;border-radius:99px;background:var(--soft);font-size:11px;color:var(--mut)}.app-footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 24px;border-top:1px solid var(--line);margin-top:16px}@media(max-width:520px){.w{padding:12px}.stats{gap:5px}.stats div{padding:8px 3px}.stats b{font-size:18px}.tabs button{font-size:12px}.header h1{font-size:20px}}
+.header{display:flex;align-items:center;gap:12px;margin:6px 0 2px}.mark{width:44px;height:44px;display:grid;place-items:center;background:var(--pri);color:var(--ptx);border-radius:15px;font-size:23px;box-shadow:0 5px 16px #26371d20}.mark img{display:block;width:100%;height:100%;object-fit:contain}.notice{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--mut)}.photo-preview{display:flex;align-items:center;gap:10px;margin-top:8px}.photo-preview img{width:86px;height:68px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}.obs-photo{display:block;max-width:220px;max-height:180px;object-fit:cover;border-radius:10px;margin:8px 0;border:1px solid var(--line)}.maplink{color:var(--pri);font-weight:600}.obs-photo{cursor:zoom-in}#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}#lb.hide{display:none}#lb img{max-width:100%;max-height:100%;border-radius:8px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.filebox{padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--bg)}.soft-alert{padding:10px 12px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0;color:var(--mut);font-size:12px;margin:10px 0}.tabs{overflow-x:auto}.tabs button{min-width:78px}.local-tag{display:inline-block;padding:2px 7px;border-radius:99px;background:var(--soft);font-size:11px;color:var(--mut)}.app-footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 24px;border-top:1px solid var(--line);margin-top:16px}.donate-link{background:none;border:0;color:var(--pri);font-weight:700;cursor:pointer;font-size:12px;margin-top:6px;text-decoration:underline}.donate-sheet{text-align:center}.donate-qr{width:220px;height:220px;margin:10px auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}@media(max-width:520px){.w{padding:12px}.stats{gap:5px}.stats div{padding:8px 3px}.stats b{font-size:18px}.tabs button{font-size:12px}.header h1{font-size:20px}}
 </style>
 <style>
 .target-habitats{margin-top:8px}.target-habitats:empty{display:none}
@@ -278,7 +278,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.5</span> · Roraima</footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.6</span> · Roraima<br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -308,9 +308,22 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
   </div>
 </div>
 
+<div id="donate-modal" class="report-modal hide" role="dialog" aria-label="Apoie o Passarinhadas">
+  <div class="report-sheet donate-sheet">
+    <h2>❤️ Apoie o Passarinhadas</h2>
+    <p class="sub">O app é gratuito. Se ele te ajuda nas passarinhadas, qualquer valor via Pix ajuda a manter e melhorar o app. Obrigado!</p>
+    <img class="donate-qr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVYAAAFWAQMAAAAIYSfAAAAABlBMVEUUUy3///8QdR2oAAADXElEQVR42u1bwZHjMAzDnApwSWpdJaUAzfBEAHT8utnvmZvRw/HqIyxFggCD+PFn43dvg70fnM+IFVy4Ij7zrPGZm88jIndg7j/4+ed/24s8dQQPO4XJPus6mASuxZV/Pdtej8NBYGQM5PHPyudY9SbOGh+MLjick+ap+SYBOTdlw4B0wmGCZ8elbJCwJCDI/NAEh9BJI3FQkmR6VCQQhxb5Qf/9+Y/Vol7oc9C4skBk/OOOh0Rp3DX2/fkhD3uOj6wOixGSaOQ6dRO14e04JF8iicq6CTOoDIZg0cykgQ78YYspEQelx2DRVO1QFs1QeXt+2MWlk1Lygug5SRTRUIS8P09WfXSKIHlwDeXL86ZBPKwoBJJDEgf3WbivTIt6MXwjlmrHZntFXo0Kj9kABygP8BYscezNOKmeK6IDDjym2u2iVUtEgmVioUl+IHUMiS0XWQTzpJChNLH64KCsyK6TmkwSqq8gw/LRgE86W0Ldt5hDODNkkEiNeX1+4NlBvgTHA76AqF40iAeXDGVIaS/qPVVHJD700CeTPYpTSZbU0ns/vz9PfpvufCCJUsZQ9TSnatFfQHxy8zroK8q8UA2NFvlhhikTVamHkVE3pUF+YFth4nQ5T46HjYVSZt6vV0t8yEsRajH4NTG5g6GDXq1bIF6NUrAJCCTQoYX+INnBNWKXm+mqUebF+32cEu0pTua9sGKflWLa3VNv/vp4yDBYKhl2OS/3mFHuXoM8CQkO8q2o0ZV3U6anQqUDDtv10ZpDWKQVs4pooVdnXZC5X77/LGLp+9JCpyVzVjK0FPm5i4gjoY1/4WmHBxTiUSXmt+EPUVNh+9btPSZUo1PRID+wHGhtl4xpb/eyy9PBx5EUKQ1K//ohI6OcndHD71ZfWYavOlApVDUA0KPv3repZ9dmamzSFrBHK9/fb5JAWoyS8qDMoDnSLvpkrOFMaMEBHptUf/HwwRvMgQxT69LocPMHAoIePEpUys6m5uVQ81HWJzd6zE/yaoyatJehebtaPeYfHvO03wnzec/WtokHd9zQaL0Ni+lV+uRoMUfq4WG5uvsWqeA5c81VNsFBl0IBUMMPj+67z+9xLoOgSgGgCsdsoUfVvL0aT/l6FiQ9UjujwzzM7+/1fvd+9/4F/ZrPN4dFVTEAAAAASUVORK5CYII=" alt="QR Code Pix para doar ao Passarinhadas">
+    <p><b>Chave Pix (aleatória):</b><br><span id="pix-key">b66c7944-cad2-400d-bc54-859b85cb72ef</span><br><span class="sub">Joeldson Habert</span></p>
+    <div class="acts"><button type="button" class="pri" id="donate-copy-key">Copiar chave Pix</button><button type="button" id="donate-copy-code">Copiar código Pix</button></div>
+    <p class="sub">No app do seu banco, escolha pagar com Pix: escaneie o QR code ou cole a chave ou o código copia e cola. Você escolhe o valor na hora de pagar.</p>
+    <div id="donate-msg" class="sub" role="status" aria-live="polite" style="margin-top:10px"></div>
+    <div class="acts"><button type="button" id="donate-close">Fechar</button></div>
+  </div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.1.5";
+const APP_VERSION="1.1.6";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -1007,13 +1020,25 @@ function sendReportWhatsApp(){
 }
 document.addEventListener("click",e=>{
   if(e.target&&e.target.id==="report-close")closeReport();
+  if(e.target&&e.target.id==="donate-copy-key")copyPixKey();
+  if(e.target&&e.target.id==="donate-copy-code")copyPixCode();
+  if(e.target&&e.target.id==="donate-close")closeDonate();
+  if(e.target&&e.target.id==="donate-modal")closeDonate();
   if(e.target&&e.target.id==="report-copy")copyReportText();
   if(e.target&&e.target.id==="report-print")window.print();
   if(e.target&&e.target.id==="report-wa")sendReportWhatsApp();
   if(e.target&&e.target.id==="report-modal")closeReport();
   if(e.target&&e.target.id==="picker-modal")closePointPicker();
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeReport();closePointPicker()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeReport();closePointPicker();closeDonate()}});
+
+const PIX_KEY="b66c7944-cad2-400d-bc54-859b85cb72ef";
+const PIX_CODE="00020126580014br.gov.bcb.pix0136b66c7944-cad2-400d-bc54-859b85cb72ef5204000053039865802BR5923JOELDSON PEIXOTO HABERT6009NORMANDIA62230519DOACAOPASSARINHADAS6304650B";
+function openDonate(){$("donate-modal").classList.remove("hide")}
+function closeDonate(){$("donate-modal").classList.add("hide")}
+async function copyPixText(t,msg){try{await navigator.clipboard.writeText(t);$("donate-msg").textContent=msg}catch(e){$("donate-msg").textContent="Não foi possível copiar automaticamente. Copie manualmente: "+t}}
+function copyPixKey(){copyPixText(PIX_KEY,"Chave Pix copiada. Cole no app do seu banco.")}
+function copyPixCode(){copyPixText(PIX_CODE,"Código Pix copiado. Cole no app do seu banco (Pix copia e cola).")}
 function zoom(im){if(!im.src)return;$("lbi").src=im.src;$("lb").classList.remove("hide")}
 function closeZoom(){$("lb").classList.add("hide");$("lbi").removeAttribute("src")}
 document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("img.obs-photo");if(im&&im.src)zoom(im)});
