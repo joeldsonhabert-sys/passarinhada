@@ -1,5 +1,5 @@
-// Passarinhadas - Service Worker v9 (zoom do mapa de escolha do ponto até o detalhe, versão 1.1.6)
-const CACHE = 'passarinhadas-v9';
+// Passarinhadas - Service Worker v10 (zoom do mapa de escolha do ponto até o detalhe, versão 1.1.7)
+const CACHE = 'passarinhadas-v10';
 const CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
