@@ -90,7 +90,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 @media(max-width:520px){.report-photos{grid-template-columns:repeat(2,1fr)}}
 @media print{
   body{background:#fff}
-  .w,#lb,.report-actions{display:none!important}
+  .w,#lb,.report-actions,#report-msg{display:none!important}
   .report-modal{position:static;display:block!important;background:#fff;padding:0;overflow:visible}
   .report-sheet{border:0;max-width:none;padding:0}
 }
@@ -278,7 +278,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.2</span> · Roraima</footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.3</span> · Roraima</footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -299,7 +299,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.1.2";
+const APP_VERSION="1.1.3";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
