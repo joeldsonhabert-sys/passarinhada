@@ -266,6 +266,9 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
       </div>
       <div class="acts"><button type="button" class="pri" onclick="saveSpecies()">Salvar espécie no catálogo</button></div>
       <div id="bird-msg" class="sub" role="status" aria-live="polite"></div>
+      <div class="acts" style="margin-top:10px"><button type="button" id="sync-btn" onclick="syncCatalog()">Sincronizar catálogo</button></div>
+      <p class="sub">Com internet, toque em Sincronizar catálogo antes da saída para baixar a versão mais recente do catálogo compartilhado. As espécies que você cadastrou aqui também são enviadas para o catálogo de todos.</p>
+      <div id="sync-msg" class="sub" role="status" aria-live="polite"></div>
     </div>
   </div>
   <details class="card species-tools">
@@ -277,7 +280,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.1.7</span> · Roraima<br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.2.0</span> · Roraima<br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -322,7 +325,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.1.7";
+const APP_VERSION="1.2.0";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -432,7 +435,7 @@ const sv=(k,v)=>{
   kvReq("readwrite","trips",v).then(()=>{try{localStorage.removeItem("bd_trips")}catch(e){}}).catch(()=>lsSet(k,v));
   return true;
 };
-let cfg=ld("bd_cfg",{uf:"RR",mun:""}), trips=ld("bd_trips",[]), userSpecies=ld("bd_species",[]), selM=new Date().getMonth()+1;
+let cfg=ld("bd_cfg",{uf:"RR",mun:""}), trips=ld("bd_trips",[]), userSpecies=ld("bd_species",[]), syncSpecies=ld("bd_species_sync",[]), selM=new Date().getMonth()+1;
 let mapUF="BR",mapDrawId=0,mapTileCache=new Map(),mapTransform=null,mapView={zoom:1,panX:0,panY:0},mapPointer=null,mapPointers=new Map(),mapPinch=null,mapDragMoved=false,mapRenderFrame=0;
 let lim=40,openId=null,lg={la:"",lo:""},photoDB=null,photoUrls=[],photoReady=null,mediaInitError=null,rec=null,lastQ=null,editingObservation=null;
 const pad=n=>String(n).padStart(2,"0");
@@ -557,6 +560,7 @@ function catalogItems(){
   RES.forEach(a=>{const note=String(a[5]||""),status=/^residente\b/i.test(note)?(/prov[aá]vel/i.test(note)?"probable":"resident"):"unknown";merge({pt:a[0],sci:a[1],en:a[2]||"",habitat:a[3]||"",status,statusEvidence:note||"Registro regional sem determinação sazonal explícita.",source:Array.isArray(a[6])?a[6][0]:""})});
   EBIRD_RR.forEach(a=>merge({pt:a[0],sci:a[1],en:EN[a[1]]||"",status:"unknown",statusEvidence:"Relação de ocorrências eBird; não classifica residência ou migração."}));
   (Array.isArray(userSpecies)?userSpecies:[]).forEach(a=>merge({pt:a.pt,en:a.en,sci:a.sci,habitat:a.habitat,status:a.status||"unknown",statusEvidence:a.reference||"Cadastro local",source:a.reference||""}));
+  (Array.isArray(syncSpecies)?syncSpecies:[]).forEach(a=>merge({pt:a.pt,en:a.en,sci:a.sci,habitat:a.habitat,status:a.status||"unknown",statusEvidence:a.statusEvidence||"Catálogo compartilhado",source:a.source||"",months:a.months||null}));
   return [...map.values()].filter(x=>x.pt&&x.sci).sort((a,b)=>a.pt.localeCompare(b.pt,"pt-BR"));
 }
 function findSpecies(name){
@@ -1038,6 +1042,31 @@ function closeDonate(){$("donate-modal").classList.add("hide")}
 async function copyPixText(t,msg){try{await navigator.clipboard.writeText(t);$("donate-msg").textContent=msg}catch(e){$("donate-msg").textContent="Não foi possível copiar automaticamente. Copie manualmente: "+t}}
 function copyPixKey(){copyPixText(PIX_KEY,"Chave Pix copiada. Cole no app do seu banco.")}
 function copyPixCode(){copyPixText(PIX_CODE,"Código Pix copiado. Cole no app do seu banco (Pix copia e cola).")}
+
+const FIREBASE_CONFIG={apiKey:"AIzaSyCJCfleMs2INMmgz6r4-OkhCWMCK7ivKbo",authDomain:"passarinhadas-fd824.firebaseapp.com",projectId:"passarinhadas-fd824",storageBucket:"passarinhadas-fd824.firebasestorage.app",messagingSenderId:"615199243751",appId:"1:615199243751:web:844ccc612dd6f2990f5142"};
+let firebasePromise=null;
+function loadFirebase(){if(firebasePromise)return firebasePromise;firebasePromise=new Promise((resolve,reject)=>{const a=document.createElement("script");a.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";a.onload=()=>{const b=document.createElement("script");b.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js";b.onload=()=>{try{if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);resolve(firebase.firestore())}catch(e){reject(e)}};b.onerror=()=>reject(new Error("firestore"));document.head.appendChild(b)};a.onerror=()=>reject(new Error("app"));document.head.appendChild(a)});return firebasePromise}
+let syncing=false;
+async function syncCatalog(){
+  const msg=$("sync-msg");if(!msg)return;if(syncing)return;syncing=true;
+  const btn=$("sync-btn");if(btn)btn.disabled=true;
+  try{
+    if(!navigator.onLine)throw new Error("offline");
+    msg.textContent="Sincronizando catálogo...";
+    const db=await loadFirebase();
+    const snap=await db.collection("species").get();
+    if(snap.empty){msg.textContent="O catálogo compartilhado ainda está vazio.";return}
+    const items=[];snap.forEach(d=>{const v=d.data();if(v&&v.sci&&v.pt)items.push({pt:v.pt,en:v.en||"",sci:v.sci,habitat:v.habitat||"",status:v.status||"unknown",statusEvidence:v.statusEvidence||"",source:v.source||"",months:v.months||null})});
+    const remote=new Set(items.map(x=>normHead(x.sci)));
+    const missing=(Array.isArray(userSpecies)?userSpecies:[]).filter(a=>a.sci&&!remote.has(normHead(a.sci)));
+    for(const a of missing){await db.collection("species").doc(normHead(a.sci)).set({pt:a.pt,en:a.en||"",sci:a.sci,habitat:a.habitat||"",status:a.status||"unknown",statusEvidence:a.reference||"Cadastro local",source:a.reference||"",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});items.push({pt:a.pt,en:a.en||"",sci:a.sci,habitat:a.habitat||"",status:a.status||"unknown",statusEvidence:a.reference||"Cadastro local",source:a.reference||"",months:null})}
+    syncSpecies=items;sv("bd_species_sync",syncSpecies);
+    const at=new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});sv("bd_species_sync_at",at);
+    updateSpeciesUI();renderCatalog();
+    msg.textContent=`Catálogo sincronizado: ${items.length} espécies${missing.length?` · ${missing.length} espécie(s) sua(s) enviada(s) para o catálogo compartilhado`:""} · atualizado em ${at}.`;
+  }catch(e){msg.textContent=e&&e.message==="offline"?"Sem internet. Conecte-se e toque novamente em Sincronizar catálogo.":"Não foi possível sincronizar. Verifique a internet e tente novamente."}
+  finally{syncing=false;if(btn)btn.disabled=false}
+}
 function zoom(im){if(!im.src)return;$("lbi").src=im.src;$("lb").classList.remove("hide")}
 function closeZoom(){$("lb").classList.add("hide");$("lbi").removeAttribute("src")}
 document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("img.obs-photo");if(im&&im.src)zoom(im)});
@@ -1049,6 +1078,7 @@ function renderRes(){
   $("rv").innerHTML=`<div class="soft-alert">${context} O catálogo reúne espécies com evidência sazonal, classificações regionais e ocorrências ainda em confirmação. Um registro eBird confirma observação, mas não basta sozinho para definir residência ou migração; não divulgue pontos sensíveis de ninhos ou espécies ameaçadas.</div>`+(l.length?l.map(a=>`<div class="sp"><b>${esc(a[0])}</b> <i>${esc(a[1])}</i>${a[4]?' <span class="badge">especialidade</span>':''}${a[5]?` <span class="badge">${esc(a[5])}</span>`:''}<div class="sub">${esc(a[2])} · ${esc(a[3])}</div>${a[7]?`<div class="sub">${esc(a[7])}</div>`:""}${links(a)}<div class="acts" style="margin-top:6px"><button type="button" data-n="${esc(a[0])}" onclick="addAlvo(this.dataset.n);tab('ag')">+ Alvo na agenda</button></div></div>`).join(''):'<p class="sub">Nada encontrado.</p>');
 }
 init();
+(function(){const at=ld("bd_species_sync_at","");const m=$("sync-msg");if(m&&at)m.textContent=`Catálogo sincronizado em ${at}. Toque em Sincronizar catálogo com internet para atualizar.`})();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
