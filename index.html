@@ -46,7 +46,7 @@ button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--lin
 a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--tx);text-decoration:none}
 #msg{font-size:13px;color:var(--bad);margin-top:8px}
 .past{opacity:.7}
-.header{display:flex;align-items:center;gap:12px;margin:6px 0 2px}.mark{width:52px;height:52px;display:grid;place-items:center;background:#FAF3E3;color:var(--ptx);border-radius:16px;overflow:hidden;flex:none;font-size:23px;box-shadow:0 5px 16px #26371d20}.mark img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.15)}.notice{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--mut)}.photo-preview{display:flex;align-items:center;gap:10px;margin-top:8px}.photo-preview img{width:86px;height:68px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}.obs-photo{display:block;max-width:220px;max-height:180px;object-fit:cover;border-radius:10px;margin:8px 0;border:1px solid var(--line)}.maplink{color:var(--pri);font-weight:600}.obs-photo{cursor:zoom-in}#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}#lb.hide{display:none}#lb img{max-width:100%;max-height:100%;border-radius:8px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.filebox{padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--bg)}.soft-alert{padding:10px 12px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0;color:var(--mut);font-size:12px;margin:10px 0}.tabs{overflow-x:auto}.tabs button{min-width:78px}.local-tag{display:inline-block;padding:2px 7px;border-radius:99px;background:var(--soft);font-size:11px;color:var(--mut)}.app-footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 24px;border-top:1px solid var(--line);margin-top:16px}.donate-link{background:none;border:0;color:var(--pri);font-weight:700;cursor:pointer;font-size:12px;margin-top:6px;text-decoration:underline}.donate-sheet{text-align:center}.donate-qr{width:220px;height:220px;margin:10px auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}@media(max-width:520px){.w{padding:12px}.stats{gap:5px}.stats div{padding:8px 3px}.stats b{font-size:18px}.tabs button{font-size:12px}.header h1{font-size:20px}}
+.header{display:flex;align-items:center;gap:12px;margin:6px 0 2px}.mark{width:52px;height:52px;display:grid;place-items:center;background:#FAF3E3;color:var(--ptx);border-radius:16px;overflow:hidden;flex:none;font-size:23px;box-shadow:0 5px 16px #26371d20}.mark img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.15)}.progress{height:8px;background:var(--soft);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:8px}.progress>div{height:100%;background:var(--pri);border-radius:99px;width:0;transition:width .4s}.notice{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--mut)}.photo-preview{display:flex;align-items:center;gap:10px;margin-top:8px}.photo-preview img{width:86px;height:68px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}.obs-photo{display:block;max-width:220px;max-height:180px;object-fit:cover;border-radius:10px;margin:8px 0;border:1px solid var(--line)}.maplink{color:var(--pri);font-weight:600}.obs-photo{cursor:zoom-in}#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}#lb.hide{display:none}#lb img{max-width:100%;max-height:100%;border-radius:8px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.filebox{padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--bg)}.soft-alert{padding:10px 12px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0;color:var(--mut);font-size:12px;margin:10px 0}.tabs{overflow-x:auto}.tabs button{min-width:78px}.local-tag{display:inline-block;padding:2px 7px;border-radius:99px;background:var(--soft);font-size:11px;color:var(--mut)}.app-footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 24px;border-top:1px solid var(--line);margin-top:16px}.donate-link{background:none;border:0;color:var(--pri);font-weight:700;cursor:pointer;font-size:12px;margin-top:6px;text-decoration:underline}.donate-sheet{text-align:center}.donate-qr{width:220px;height:220px;margin:10px auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}@media(max-width:520px){.w{padding:12px}.stats{gap:5px}.stats div{padding:8px 3px}.stats b{font-size:18px}.tabs button{font-size:12px}.header h1{font-size:20px}}
 </style>
 <style>
 .target-habitats{margin-top:8px}.target-habitats:empty{display:none}
@@ -110,6 +110,11 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
     <div><b id="s1">0</b><span>Próximas saídas</span></div>
     <div><b id="s2">0</b><span>Neste mês</span></div>
     <div><b id="s3">0</b><span>Espécies registradas</span></div>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="sub" id="catprog-text">Catálogo de Roraima: …</div>
+    <div class="progress"><div id="catprog-bar"></div></div>
   </div>
 
   <div class="tabs">
@@ -188,6 +193,10 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 
   <section id="eb" class="hide">
     <div class="notice">Os dados ficam neste navegador/dispositivo. Use esta aba para trazer registros do eBird e guardar uma cópia de segurança.</div>
+    <div class="card">
+      <h2>Neste aparelho</h2>
+      <div class="sub" id="device-summary">…</div>
+    </div>
     <div class="card">
       <h2>Importar registros do eBird</h2>
       <p class="sub">Selecione o arquivo CSV exportado da sua conta eBird. As observações serão agrupadas por data e checklist/local, preservando espécie, quantidade, coordenadas e comentários disponíveis.</p>
@@ -280,7 +289,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.2.7</span> · Roraima<br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.2.8</span> · Roraima<br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -325,7 +334,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.2.7";
+const APP_VERSION="1.2.8";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -528,7 +537,7 @@ async function importEbirdFile(){
 function csvCell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
 function exportObservationsCSV(){const out=[["Data","Saída","Município","UF","Local","Espécie","Nome científico","Quantidade","Latitude","Longitude","Foto","Notas"]];trips.forEach(t=>(t.obs||[]).forEach(o=>out.push([t.data,t.cliente||t.tipo,t.mun,t.uf,t.local,o.sp,o.scientific,o.countUnknown?"X":o.n,o.lat,o.lon,o.photoId||o.foto?"Sim":"Não",o.nt])));download("observacoes-passarinhadas.csv","\uFEFF"+out.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8")}
 function blobData(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
-async function exportBackup(){try{await ensurePhotoDB();const photos=[];const ids=[...new Set(trips.flatMap(t=>(t.obs||[]).flatMap(o=>[o.photoId,...(o.audios||[]).map(a=>a.id)]).filter(Boolean)))];for(const id of ids){const b=await photoGet(id);if(b)photos.push({id,data:await blobData(b)})}const pack={app:"Passarinhadas",version:2,createdAt:new Date().toISOString(),cfg,trips,species:userSpecies,photos};download(`backup-passarinhadas-${hoje()}.json`,JSON.stringify(pack),"application/json;charset=utf-8");$("bkmsg").textContent=`Backup baixado com ${trips.length} saídas e ${photos.length} arquivos de foto e áudio.`}catch(e){$("bkmsg").textContent="Falha ao criar backup: "+e.message}}
+async function exportBackup(){try{await ensurePhotoDB();const photos=[];const ids=[...new Set(trips.flatMap(t=>(t.obs||[]).flatMap(o=>[o.photoId,...(o.audios||[]).map(a=>a.id)]).filter(Boolean)))];for(const id of ids){const b=await photoGet(id);if(b)photos.push({id,data:await blobData(b)})}const pack={app:"Passarinhadas",version:2,createdAt:new Date().toISOString(),cfg,trips,species:userSpecies,photos};download(`backup-passarinhadas-${hoje()}.json`,JSON.stringify(pack),"application/json;charset=utf-8");sv("bd_last_backup_at",new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}));renderDeviceSummary();$("bkmsg").textContent=`Backup baixado com ${trips.length} saídas e ${photos.length} arquivos de foto e áudio.`}catch(e){$("bkmsg").textContent="Falha ao criar backup: "+e.message}}
 function dataBlob(data){const [meta,b64]=String(data).split(","),mime=(meta.match(/data:([^;]+)/)||[])[1]||"image/jpeg",bin=atob(b64||""),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:mime})}
 async function importBackup(){const f=$("backupfile").files&&$("backupfile").files[0],msg=$("bkmsg");if(!f){msg.textContent="Escolha um arquivo de backup JSON.";return}try{const pack=JSON.parse(await f.text());if(!Array.isArray(pack.trips))throw new Error("O arquivo não parece ser um backup válido.");pack.trips.forEach(t=>{if(!/^[\w-]+$/.test(String(t&&t.id||"")))t.id="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)});await ensurePhotoDB();if($("replaceBackup").checked){trips=pack.trips;cfg=pack.cfg||cfg;userSpecies=Array.isArray(pack.species)?pack.species:[];sv("bd_cfg",cfg);sv("bd_species",userSpecies);if(photoDB)await new Promise((resolve,reject)=>{const tx=photoDB.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}else{const ids=new Set(trips.map(t=>t.id));for(const t of pack.trips)if(!ids.has(t.id)){trips.push(t);ids.add(t.id)}const speciesBySci=new Map(userSpecies.map(x=>[normHead(x.sci),x]));for(const item of (Array.isArray(pack.species)?pack.species:[])){const key=normHead(item.sci);if(key)speciesBySci.set(key,{...(speciesBySci.get(key)||{}),...item})}userSpecies=[...speciesBySci.values()];sv("bd_species",userSpecies)}let n=0;for(const ph of pack.photos||[]){if(ph.id&&ph.data){await photoPut(ph.id,dataBlob(ph.data));n++}}sv("bd_trips",trips);render();msg.textContent=`Backup restaurado: ${trips.length} saídas locais e ${n} arquivos de foto e áudio processados.`}catch(e){msg.textContent="Não foi possível restaurar: "+e.message}}
 
@@ -691,7 +700,7 @@ function init(){
   renderSug();render();renderMig();renderRes();
 }
 function muns(){$("muns").innerHTML=cfg.uf==="RR"?RR.map(m=>`<option value="${m}">`).join(""):""}
-function tab(t){["ag","mi","re","li","map","eb"].forEach(x=>{$(x).classList.toggle("hide",x!==t);$("t-"+x).classList.toggle("on",x===t)});if(t==="map")renderMap()}
+function tab(t){["ag","mi","re","li","map","eb"].forEach(x=>{$(x).classList.toggle("hide",x!==t);$("t-"+x).classList.toggle("on",x===t)});if(t==="map")renderMap();if(t==="eb")renderDeviceSummary()}
 function tipoChg(){$("cli").classList.toggle("hide",$("tipo").value!=="Cliente")}
 function mesAves(m){return{ida:AVES.filter(a=>a[3].includes(m)),volta:AVES.filter(a=>a[4].includes(m))}}
 function renderSug(){
@@ -741,7 +750,7 @@ function wa(t){
 function render(){
   const h=hoje(),mes=h.slice(0,7),f=$("flt").value;
   const prox=trips.filter(t=>t.status==="Agendada"&&t.data>=h);$("s1").textContent=prox.length;
-  $("s2").textContent=trips.filter(t=>t.status!=="Cancelada"&&t.data.slice(0,7)===mes).length;renderLista();renderQuickTrips();
+  $("s2").textContent=trips.filter(t=>t.status!=="Cancelada"&&t.data.slice(0,7)===mes).length;renderLista();renderQuickTrips();renderDeviceSummary();
   let l=trips.filter(t=>f==="all"||(f==="prox"?t.status==="Agendada"&&t.data>=h:t.status===f));
   l.sort((a,b)=>f==="prox"?(a.data+a.hora).localeCompare(b.data+b.hora):(b.data+b.hora).localeCompare(a.data+a.hora));
   const tot=l.length;l=l.slice(0,lim);
@@ -893,6 +902,27 @@ function loadListaOlder(details){
   const records=listaGroups[+details.dataset.group],box=details.querySelector(".species-records-body");if(!records||!box)return;
   box.innerHTML=records.map(listaRecordHtml).join("");details.dataset.loaded="1";loadObservationPhotos();
 }
+function updateCatalogProgress(registered){
+  const total=catalogItems().length,pct=total?Math.min(100,Math.round(registered/total*100)):0;
+  const el=$("catprog-text");if(el)el.textContent=`Catálogo de Roraima: ${total} espécies · Você já registrou ${registered} (${pct}%)`;
+  const bar=$("catprog-bar");if(bar)bar.style.width=pct+"%";
+}
+function renderDeviceSummary(){
+  const el=$("device-summary");if(!el)return;
+  let records=0,photos=0,audios=0;const species=new Set();
+  trips.forEach(t=>(t.obs||[]).forEach(o=>{
+    records++;if(o.foto||o.photoId)photos++;audios+=(o.audios||[]).length;
+    if(t.status!=="Cancelada"){const raw=String(o.sp||"Ave sem nome"),cat=findSpecies(o.scientific||raw)||findSpecies(raw);
+      species.add(cat?"s:"+normHead(cat.sci||cat.pt):raw.toLowerCase());}
+  }));
+  const syncAt=ld("bd_species_sync_at",""),backupAt=ld("bd_last_backup_at","");
+  const plural=(n,s,p)=>`${n} ${n===1?s:p}`;
+  el.innerHTML=
+    `${plural(trips.length,"saída","saídas")} · ${plural(records,"registro","registros")} · ${plural(species.size,"espécie registrada","espécies registradas")}<br>`+
+    `${plural(photos,"foto","fotos")} · ${plural(audios,"áudio","áudios")}<br>`+
+    `Catálogo: ${catalogItems().length} espécies${syncAt?` · sincronizado em ${esc(syncAt)}`:" · ainda não sincronizado neste aparelho"}<br>`+
+    `Último backup: ${backupAt?esc(backupAt):"nenhum backup feito ainda neste aparelho"}`;
+}
 function renderLista(){
   const groups={};
   trips.filter(t=>t.status!=="Cancelada").forEach(t=>(t.obs||[]).forEach((o,i)=>{
@@ -902,7 +932,7 @@ function renderLista(){
     e.records.push({trip:t,obs:o,index:i});
   }));
   const list=Object.values(groups).sort((a,b)=>a.sp.localeCompare(b.sp,"pt")),photos=list.filter(e=>e.foto).length;listaGroups=[];
-  $("s3").textContent=list.length;
+  $("s3").textContent=list.length;updateCatalogProgress(list.length);
   $("lv").innerHTML=`<h2>${list.length} espécie${list.length===1?"":"s"} · ${photos} com foto</h2>`+(list.length?list.map(e=>{
     const records=e.records.slice().sort((a,b)=>String(b.trip.data||"").localeCompare(String(a.trip.data||""))),recent=records[0],older=records.slice(1),group=older.length?listaGroups.push(older)-1:-1;
     return `<div class="sp"><b>${esc(e.sp)}</b>${e.foto?" 📷":""}<div class="sub">${(findSpecies(e.sp)?.en||ENN[e.sp])?esc(findSpecies(e.sp)?.en||ENN[e.sp])+" · ":""}${e.n?`${e.n} indivíduo${e.n===1?"":"s"} informado${e.n===1?"":"s"}`:"Quantidade não informada"}${e.unknown?` · ${e.unknown} registro${e.unknown===1?"":"s"} sem contagem`:""} · ${e.trips.size} saída${e.trips.size===1?"":"s"} · último: ${fmt(e.last.data)}${e.last.lat&&e.last.lon?` · <a href="https://www.google.com/maps?q=${+e.last.lat},${+e.last.lon}" target="_blank" rel="noopener noreferrer">mapa</a>`:""}</div><div class="sub">Registro mais recente · editar ou excluir:</div>${listaRecordHtml(recent)}${older.length?`<details class="species-records" data-group="${group}" ontoggle="loadListaOlder(this)"><summary>Ver ${older.length} registro${older.length===1?"":"s"} anterior${older.length===1?"":"es"}</summary><div class="species-records-body"></div></details>`:""}</div>`;
