@@ -4,10 +4,11 @@
   "description": "Agenda e registro de observação de aves, com catálogo focado em Roraima, mapa, foto, GPS e áudio do canto. Offline-first.",
   "lang": "pt-BR",
   "start_url": "./index.html",
+  "id": "https://joeldsonhabert-sys.github.io/passarinhada/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f172a",
+  "background_color": "#FAF3E3",
   "theme_color": "#14532d",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
