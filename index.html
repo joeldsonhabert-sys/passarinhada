@@ -289,7 +289,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.3.0</span> · Roraima<br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.3.1</span> · Roraima<br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -334,7 +334,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.3.0";
+const APP_VERSION="1.3.1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -550,10 +550,10 @@ function catalogStatusText(b){
   if(b.status==="migratory")return "Migratória · sazonalidade cadastrada; confirme observações recentes no local.";
   if(b.status==="resident")return "Residente · classificação apoiada por referência regional.";
   if(b.status==="probable")return "Residente provável · ocorrência documentada, classificação ainda cautelosa.";
-  if(b.confirmedRR)return "Confirmada em RR · ocorrência confirmada em Roraima (eBird). Sazonalidade (residente ou migratória) ainda a confirmar.";
+  if(b.confirmedRR)return "";
   return "A confirmar · há ocorrência ou nome cadastrado, mas ainda não há evidência suficiente para definir o ciclo anual.";
 }
-function catalogStatusLabel(b){return b.status==="migratory"?"Migratória":b.status==="resident"?"Residente":b.status==="probable"?"Residente provável":(b.confirmedRR?"Confirmada em RR":"A confirmar")}
+function catalogStatusLabel(b){return b.status==="migratory"?"Migratória":b.status==="resident"?"Residente":b.status==="probable"?"Residente provável":(b.confirmedRR?"":"A confirmar")}
 function catalogStatusClass(b){return b.status==="migratory"?"status-mig":b.status==="resident"?"status-res":b.status==="probable"?"status-prob":(b.confirmedRR?"status-confirmed":"status-unknown")}
 function catalogItems(){
   const map=new Map();
@@ -607,10 +607,10 @@ function renderCatalog(){
   const match=all.filter(b=>!q||normHead([b.pt,b.en,b.sci,...b.aliases,b.habitat].join(" ")).includes(q));
   const mun=activeMun(),munOnly=!!(mun&&mun.usable&&catalogMunOnly);
   const match2=munOnly?match.filter(b=>b.municipios.includes(mun.name)):match;
-  count.innerHTML=`${all.length} espécies · ${totals.migratory||0} migratórias · ${totals.resident||0} residentes · ${totals.probable||0} residentes prováveis · ${totals.unknown||0} a confirmar.`+(mun&&mun.usable?`<br><label style="font-weight:normal"><input type="checkbox" ${catalogMunOnly?"checked":""} onchange="catalogMunOnly=this.checked;renderCatalog()"> Só espécies registradas em ${esc(mun.name)} (${mun.total})</label>`:"");
+  count.innerHTML=`${all.length} espécies · ${totals.migratory||0} migratórias · ${totals.resident||0} residentes · ${totals.probable||0} residentes prováveis.`+(mun&&mun.usable?`<br><label style="font-weight:normal"><input type="checkbox" ${catalogMunOnly?"checked":""} onchange="catalogMunOnly=this.checked;renderCatalog()"> Só espécies registradas em ${esc(mun.name)} (${mun.total})</label>`:"");
   if(!q){box.innerHTML='<p class="soft-note">Digite um nome para pesquisar. A lista de sugestões também está disponível nos campos de aves-alvo e de registro.</p>';return}
   const shown=match2.slice(0,100);
-  box.innerHTML=shown.length?shown.map(b=>`<div class="catalog-entry"><b>${esc(b.pt)}</b> ${b.en?`<span class="sub">· ${esc(b.en)}</span>`:""} <i>${esc(b.sci)}</i><span class="status-badge ${catalogStatusClass(b)}">${catalogStatusLabel(b)}</span><div class="sub">${esc(catalogStatusText(b))}</div>${b.habitat?`<div class="sub">Habitat: ${esc(b.habitat)}</div>`:""}<div class="sub">${esc(munLine(b))}</div>${b.statusEvidence?`<div class="soft-note">${esc(b.statusEvidence)}</div>`:""}${b.source?`<div class="soft-note"><a href="${esc(b.source)}" target="_blank" rel="noopener noreferrer">Ver referência</a></div>`:""}<div class="acts"><button type="button" data-n="${esc(b.pt)}" onclick="addAlvo(this.dataset.n);tab('ag')">+ Alvo na agenda</button><button type="button" data-n="${esc(b.pt)}" onclick="tab('li');$('q-sp').value=this.dataset.n;$('q-sp').focus()">Registrar ave</button></div></div>`).join(""):'<p class="sub">Nenhuma espécie encontrada.</p>';
+  box.innerHTML=shown.length?shown.map(b=>`<div class="catalog-entry"><b>${esc(b.pt)}</b> ${b.en?`<span class="sub">· ${esc(b.en)}</span>`:""} <i>${esc(b.sci)}</i>${catalogStatusLabel(b)?`<span class="status-badge ${catalogStatusClass(b)}">${catalogStatusLabel(b)}</span>`:""}${catalogStatusText(b)?`<div class="sub">${esc(catalogStatusText(b))}</div>`:""}${b.habitat?`<div class="sub">Habitat: ${esc(b.habitat)}</div>`:""}<div class="sub">${esc(munLine(b))}</div>${b.statusEvidence&&!(b.status==="unknown"&&b.confirmedRR)?`<div class="soft-note">${esc(b.statusEvidence)}</div>`:""}${b.source?`<div class="soft-note"><a href="${esc(b.source)}" target="_blank" rel="noopener noreferrer">Ver referência</a></div>`:""}<div class="acts"><button type="button" data-n="${esc(b.pt)}" onclick="addAlvo(this.dataset.n);tab('ag')">+ Alvo na agenda</button><button type="button" data-n="${esc(b.pt)}" onclick="tab('li');$('q-sp').value=this.dataset.n;$('q-sp').focus()">Registrar ave</button></div></div>`).join(""):'<p class="sub">Nenhuma espécie encontrada.</p>';
   if(match2.length>shown.length)box.insertAdjacentHTML("beforeend",`<p class="soft-note">Mostrando ${shown.length} de ${match2.length}. Refine a pesquisa para ver outros resultados.</p>`);
 }
 function observationRows(){
@@ -1117,7 +1117,7 @@ function renderRes(){
   if(mun&&mun.usable){
     const q=normHead($("q").value),all=catalogItems().filter(b=>b.municipios.includes(mun.name));
     const l=all.filter(b=>!q||normHead([b.pt,b.en,b.sci,b.habitat].join(" ")).includes(q));
-    $("rv").innerHTML=`<div class="soft-alert"><b>${esc(mun.name)} · ${all.length} espécies já registradas no município</b> (eBird, listas municipais, dez/2026). Não estar nesta lista não significa que a ave não ocorra aqui — pode só faltar registro no eBird. Troque o município na tela inicial para ver outra lista, ou apague o município para voltar à lista regional de referência.</div>`+(l.length?l.map(b=>`<div class="sp"><b>${esc(b.pt)}</b>${b.en?` <span class="sub">· ${esc(b.en)}</span>`:""} <i>${esc(b.sci)}</i><span class="status-badge ${catalogStatusClass(b)}">${catalogStatusLabel(b)}</span>${b.habitat?`<div class="sub">Habitat: ${esc(b.habitat)}</div>`:""}<div class="acts" style="margin-top:6px"><button type="button" data-n="${esc(b.pt)}" onclick="addAlvo(this.dataset.n);tab('ag')">+ Alvo na agenda</button></div></div>`).join(''):'<p class="sub">Nada encontrado.</p>');
+    $("rv").innerHTML=`<div class="soft-alert"><b>${esc(mun.name)} · ${all.length} espécies já registradas no município</b> (eBird, listas municipais, dez/2026). Não estar nesta lista não significa que a ave não ocorra aqui — pode só faltar registro no eBird. Troque o município na tela inicial para ver outra lista, ou apague o município para voltar à lista regional de referência.</div>`+(l.length?l.map(b=>`<div class="sp"><b>${esc(b.pt)}</b>${b.en?` <span class="sub">· ${esc(b.en)}</span>`:""} <i>${esc(b.sci)}</i>${catalogStatusLabel(b)?`<span class="status-badge ${catalogStatusClass(b)}">${catalogStatusLabel(b)}</span>`:""}${b.habitat?`<div class="sub">Habitat: ${esc(b.habitat)}</div>`:""}<div class="acts" style="margin-top:6px"><button type="button" data-n="${esc(b.pt)}" onclick="addAlvo(this.dataset.n);tab('ag')">+ Alvo na agenda</button></div></div>`).join(''):'<p class="sub">Nada encontrado.</p>');
     return;
   }
   const q=$("q").value.toLowerCase().trim(),l=RES.filter(a=>!q||a.slice(0,8).join(" ").toLowerCase().includes(q));
