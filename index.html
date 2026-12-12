@@ -292,7 +292,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.5.1</span> · Roraima<br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.5.2</span> · Roraima<br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -337,7 +337,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.5.1";
+const APP_VERSION="1.5.2";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -491,7 +491,7 @@ async function drawPickerMap(){
   const canvas=$("pickerCanvas");if(!canvas)return;const drawId=++pickerDrawId;
   const width=Math.max(320,Math.round(canvas.clientWidth||800)),height=Math.max(320,Math.round(canvas.clientHeight||420)),ratio=Math.max(1,window.devicePixelRatio||1);
   canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);const ctx=canvas.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);
-  const rr=UF_GEO.find(f=>f.uf==="RR"),b=geometryBounds(rr),padX=(b.maxX-b.minX)*0.08,padY=(b.maxY-b.minY)*0.08,minX=b.minX-padX,maxX=b.maxX+padX,minY=b.minY-padY,maxY=b.maxY+padY,spanX=Math.max(.0001,maxX-minX),spanY=Math.max(.0001,maxY-minY),fit=Math.min((width-36)/(spanX*256),(height-68)/(spanY*256)),zoom=Math.max(1,Math.min(2048,pickerView.zoom)),z=Math.max(2,Math.min(17,Math.floor(Math.log2(Math.max(1,fit*zoom))))),worldSize=256*Math.pow(2,z),scale=fit*zoom/Math.pow(2,z),pixelScale=worldSize*scale,center=mapMercator(pickerCenter.lon,pickerCenter.lat),centerScreenY=(height-22)/2,dx=width/2-center.x*pixelScale+pickerView.panX,dy=centerScreenY-center.y*pixelScale+pickerView.panY;
+  const rr=UF_GEO.find(f=>f.uf==="RR"),b=geometryBounds(rr),padX=(b.maxX-b.minX)*0.08,padY=(b.maxY-b.minY)*0.08,minX=b.minX-padX,maxX=b.maxX+padX,minY=b.minY-padY,maxY=b.maxY+padY,spanX=Math.max(.0001,maxX-minX),spanY=Math.max(.0001,maxY-minY),fit=Math.min((width-36)/(spanX*256),(height-68)/(spanY*256)),zoom=Math.max(1,Math.min(2048,pickerView.zoom)),z=Math.max(2,Math.min(18,Math.ceil(Math.log2(Math.max(1,fit*zoom))))),worldSize=256*Math.pow(2,z),scale=fit*zoom/Math.pow(2,z),pixelScale=worldSize*scale,center=mapMercator(pickerCenter.lon,pickerCenter.lat),centerScreenY=(height-22)/2,dx=width/2-center.x*pixelScale+pickerView.panX,dy=centerScreenY-center.y*pixelScale+pickerView.panY;
   const tileSize=256*scale,n=Math.pow(2,z),x0=Math.max(0,Math.floor((0-dx)/tileSize)),x1=Math.min(n-1,Math.floor((width-dx)/tileSize)),y0=Math.max(0,Math.floor((0-dy)/tileSize)),y1=Math.min(n-1,Math.floor((height-dy)/tileSize)),requests=[];
   for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)requests.push({x:tx,y:ty,p:tileImage(z,tx,ty)});
   const tilesReady=Promise.all(requests.map(t=>t.p)),hasTiles=await Promise.race([tilesReady.then(()=>true),new Promise(resolve=>setTimeout(()=>resolve(false),450))]);
@@ -643,7 +643,7 @@ async function drawBirdMapOn(canvas,exportMode=false){
   const width=exportMode?1600:Math.max(320,Math.round(canvas.clientWidth||800)),height=exportMode?900:Math.max(320,Math.round(canvas.clientHeight||420)),ratio=exportMode?1:Math.max(1,window.devicePixelRatio||1);
   canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);const ctx=canvas.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#e2ece9";ctx.fillRect(0,0,width,height);
   const selected=mapUF&&mapUF!=="BR"?UF_GEO.find(s=>s.uf===mapUF):null,features=UF_GEO,b=selected?geometryBounds(selected):features.reduce((acc,f)=>{const x=geometryBounds(f);return{minX:Math.min(acc.minX,x.minX),minY:Math.min(acc.minY,x.minY),maxX:Math.max(acc.maxX,x.maxX),maxY:Math.max(acc.maxY,x.maxY)}},{minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity});
-  const padX=(b.maxX-b.minX)*0.08,padY=(b.maxY-b.minY)*0.08,minX=b.minX-padX,maxX=b.maxX+padX,minY=b.minY-padY,maxY=b.maxY+padY,spanX=Math.max(.0001,maxX-minX),spanY=Math.max(.0001,maxY-minY),fit=Math.min((width-36)/(spanX*256),(height-68)/(spanY*256)),zoom=exportMode?1:Math.max(1,Math.min(12,mapView.zoom)),z=Math.max(2,Math.min(17,Math.floor(Math.log2(Math.max(1,fit*zoom))))),worldSize=256*Math.pow(2,z),scale=fit*zoom/Math.pow(2,z),pixelScale=worldSize*scale,centerX=(minX+maxX)/2,centerY=(minY+maxY)/2,centerScreenY=(height-22)/2,panX=exportMode?0:mapView.panX,panY=exportMode?0:mapView.panY,dx=width/2-centerX*pixelScale+panX,dy=centerScreenY-centerY*pixelScale+panY;
+  const padX=(b.maxX-b.minX)*0.08,padY=(b.maxY-b.minY)*0.08,minX=b.minX-padX,maxX=b.maxX+padX,minY=b.minY-padY,maxY=b.maxY+padY,spanX=Math.max(.0001,maxX-minX),spanY=Math.max(.0001,maxY-minY),fit=Math.min((width-36)/(spanX*256),(height-68)/(spanY*256)),zoom=exportMode?1:Math.max(1,Math.min(12,mapView.zoom)),z=Math.max(2,Math.min(18,Math.ceil(Math.log2(Math.max(1,fit*zoom))))),worldSize=256*Math.pow(2,z),scale=fit*zoom/Math.pow(2,z),pixelScale=worldSize*scale,centerX=(minX+maxX)/2,centerY=(minY+maxY)/2,centerScreenY=(height-22)/2,panX=exportMode?0:mapView.panX,panY=exportMode?0:mapView.panY,dx=width/2-centerX*pixelScale+panX,dy=centerScreenY-centerY*pixelScale+panY;
   const tileSize=256*scale,n=Math.pow(2,z),x0=Math.max(0,Math.floor((0-dx)/tileSize)),x1=Math.min(n-1,Math.floor((width-dx)/tileSize)),y0=Math.max(0,Math.floor((0-dy)/tileSize)),y1=Math.min(n-1,Math.floor((height-dy)/tileSize)),requests=[];
   for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)requests.push({x:tx,y:ty,p:tileImage(z,tx,ty)});
   const tilesReady=Promise.all(requests.map(t=>t.p)),hasTiles=await Promise.race([tilesReady.then(()=>true),new Promise(resolve=>setTimeout(()=>resolve(false),450))]);
