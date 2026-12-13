@@ -97,11 +97,24 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
   .report-modal{position:static;display:block!important;background:#fff;padding:0;overflow:visible}
   .report-sheet{border:0;max-width:none;padding:0}
 }
+.header>div:nth-child(2){flex:1}
+.help-btn{flex:none;background:#14532d;color:#fff;border-color:#14532d;font-weight:700;padding:9px 14px;border-radius:99px}
+.help-sheet h2{font-size:20px}
+.help-sheet ol{margin:10px 0;padding-left:22px}
+.help-sheet li{margin:0 0 14px;line-height:1.55}
+.help-sheet li b{color:var(--tx)}
+.help-sheet .tip{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mut);margin-top:6px}
+.help-sheet h3{font-size:16px;margin:22px 0 6px;color:#14532d;border-top:1px solid var(--line);padding-top:16px}
+.help-sheet h3:first-of-type{border-top:0;padding-top:0;margin-top:10px}
+.help-sheet ul{margin:8px 0;padding-left:20px}
+.help-sheet ul li{margin:0 0 8px}
+.help-sheet p{line-height:1.55;margin:8px 0}
+.help-index{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--mut);line-height:1.7}
 </style>
 </head>
 <body>
 <div class="w">
-  <header class="header"><div class="mark" aria-hidden="true"><img src="./icons/logo-interna.png" alt=""></div><div><h1>Passarinhadas</h1><div class="sub">Agenda de campo · observações de aves</div></div></header>
+  <header class="header"><div class="mark" aria-hidden="true"><img src="./icons/logo-interna.png" alt=""></div><div><h1>Passarinhadas</h1><div class="sub">Agenda de campo · observações de aves</div></div><button type="button" class="help-btn" onclick="openHelp()">? Ajuda</button></header>
   <div class="card" style="margin-top:12px">
     <div class="row">
       <div><label for="uf">Estado</label><select id="uf"></select></div>
@@ -292,7 +305,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.5.7</span> · Roraima<br>© 2026 Joeldson Habert · Guia de observação de aves em Normandia — <a href="https://www.instagram.com/normandiabirdingexperts" target="_blank" rel="noopener">@normandiabirdingexperts</a><br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.5.8</span> · Roraima<br>© 2026 Joeldson Habert · Guia de observação de aves em Normandia — <a href="https://www.instagram.com/normandiabirdingexperts" target="_blank" rel="noopener">@normandiabirdingexperts</a><br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -335,9 +348,180 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
   </div>
 </div>
 
+<div id="help-modal" class="report-modal hide" role="dialog" aria-label="Ajuda: como usar o Passarinhadas">
+  <div class="report-sheet help-sheet">
+    <div class="report-actions"><h2 style="margin:0;flex:1">Como usar o Passarinhadas</h2><button type="button" onclick="closeHelp()">Fechar</button></div>
+    <p class="sub">Guia completo, seção por seção. Role para baixo e leia só a parte que você precisa.</p>
+    <div class="help-index"><b>Neste guia:</b> 1. Primeiros passos · 2. Agenda (agendar a saída) · 3. Ponto da saída: GPS e mapa · 4. Registrar aves (Minha lista) · 5. Sua lista de espécies · 6. Catálogo de espécies · 7. Aba Residentes · 8. Aba Migração · 9. Aba Mapa · 10. Relatório da saída · 11. Importar do eBird · 12. Backup e restauração · 13. Contribuir para o catálogo e sincronizar · 14. Rodapé e doação Pix · 15. Situações e dicas</div>
+
+    <h3>1. Primeiros passos</h3>
+    <ol>
+      <li><b>Instale na tela inicial.</b> Abra o link do Passarinhadas no Chrome do celular, toque no menu <b>⋮</b> (três pontinhos) e em <b>“Adicionar à tela inicial”</b>. Vai aparecer o ícone da jandaia na tela do celular: abra sempre por ele, como um aplicativo comum.</li>
+      <li><b>Use sem internet.</b> Depois de aberto uma vez com internet, o app funciona <b>offline</b>: o catálogo de aves e os seus registros ficam guardados no aparelho. Só precisam de internet: a imagem de satélite dos mapas (na primeira vez em cada lugar), o botão <b>“Sincronizar catálogo”</b> e os links que abrem fora do app (WhatsApp, Google Maps, Instagram).</li>
+      <li><b>Escolha o Estado e o Município.</b> No topo da tela inicial ficam os campos <b>Estado</b> e <b>Município</b>. Digite o município e escolha na lista que aparece. É esse município que comanda as listas do app: a aba Residentes e a pesquisa do catálogo mostram as aves já registradas nele. Se apagar o município, o app mostra Roraima inteira.</li>
+      <li><b>Os números da tela inicial.</b> Logo abaixo aparecem três contagens: <b>Próximas saídas</b>, <b>Neste mês</b> e <b>Espécies registradas</b> (quantas espécies diferentes você já registrou). Em seguida, a linha <b>“Catálogo de Roraima: 799 espécies · Você já registrou X (%)”</b>, com uma barrinha, mostra quanto do catálogo você já viu e registrou.</li>
+      <li><b>As abas.</b> O app tem seis abas: <b>Agenda</b>, <b>Migração</b>, <b>Residentes</b>, <b>Minha lista</b>, <b>Mapa</b> e <b>Importar / backup</b>. É só tocar no nome para trocar de tela.</li>
+    </ol>
+
+    <h3>2. Agenda — agendar a saída</h3>
+    <p>Na aba <b>Agenda</b>, o cartão <b>“Nova passarinhada”</b> é o formulário de agendamento:</p>
+    <ol>
+      <li><b>Tipo:</b> escolha <b>Cliente</b> (saída paga/guiada) ou <b>Pessoal</b> (sua própria passarinhada). No tipo Cliente aparecem os campos <b>Cliente</b> (nome), <b>WhatsApp</b> (telefone com DDD, ex.: (95) 9 0000-0000 — é para esse número que o relatório será enviado) e <b>Pessoas</b> (quantas pessoas vão).</li>
+      <li><b>Data</b> e <b>Horário</b> da saída (obrigatórios).</li>
+      <li><b>Ponto / local:</b> escreva o nome do lugar (ex.: “margem do lago”, “trilha da mata ciliar”). A posição no mapa é opcional e fica nos campos <b>Latitude do ponto</b> e <b>Longitude do ponto</b> — veja a seção 3 para preencher com GPS ou pelo mapa.</li>
+      <li><b>Aves-alvo:</b> digite as espécies que o cliente quer ver, separadas por vírgula. Ao digitar, o app sugere nomes do catálogo e mostra o <b>habitat</b> de cada ave-alvo escolhida, para você conferir se o ponto combina com a ave. Logo abaixo, os <b>migrantes do mês da saída</b> aparecem como botões “+ nome”: toque para adicionar como alvo.</li>
+      <li><b>Status:</b> <b>Agendada</b>, <b>Concluída</b> ou <b>Cancelada</b>. <b>Notas:</b> ponto de encontro, equipamento e observações livres.</li>
+      <li>Toque em <b>Salvar</b>. Se já houver outra saída agendada no mesmo dia e horário, o app avisa, mas salva mesmo assim.</li>
+    </ol>
+    <p><b>Lista de Saídas</b> (embaixo do formulário): use o filtro <b>Próximas / Todas / Concluídas / Canceladas</b> para ver o que quer. Se a lista for longa, o botão <b>“Mostrar mais”</b> carrega as saídas seguintes. Em cada saída você encontra:</p>
+    <ul>
+      <li><b>WhatsApp</b> — abre a conversa com o cliente já com uma mensagem de confirmação da passarinhada pronta (só aparece se o telefone estiver cadastrado).</li>
+      <li><b>Concluir</b> — marca a saída como concluída (aparece nas agendadas).</li>
+      <li><b>Aves (quantidade)</b> — abre o painel da saída para ver e adicionar as aves registradas nela (veja a seção 4).</li>
+      <li><b>Relatório</b> — aparece quando a saída já tem aves registradas; gera o relatório para o cliente (seção 10).</li>
+      <li><b>Editar</b> — volta com os dados da saída para o formulário (o título muda para “Editar passarinhada” e o botão vira <b>Atualizar</b>; <b>Cancelar edição</b> desiste sem salvar). Para cancelar uma saída sem apagar, edite e mude o Status para <b>Cancelada</b>.</li>
+      <li><b>Excluir</b> — apaga a saída com todas as aves, fotos e áudios dela. O app pede confirmação: toque em <b>“Confirmar?”</b> para apagar de vez. Não tem como desfazer — na dúvida, use o status Cancelada.</li>
+      <li><b>Ver mapa do ponto</b> — quando a saída tem coordenadas, abre o ponto no Google Maps.</li>
+    </ul>
+
+    <h3>3. Ponto da saída — GPS e mapa</h3>
+    <p>Marcar o ponto é opcional, mas vale a pena: o ponto entra no relatório do cliente e os registros aparecem na aba Mapa.</p>
+    <ul>
+      <li><b>“Usar GPS para o ponto”</b> — use quando você já estiver no local. O celular pede permissão de localização: toque em <b>Permitir</b>. O botão mostra “Buscando localização…” e preenche latitude e longitude sozinho. Funciona <b>sem internet</b> (o GPS é do aparelho), mas pode demorar alguns segundos em mata fechada ou dentro de casa — céu aberto ajuda. Se aparecer “GPS indisponível”, confira se a localização do celular está ligada e se o navegador tem permissão (seção 15).</li>
+      <li><b>“Escolher no mapa”</b> — use para marcar de casa, planejando a saída. Abre a tela <b>“Escolher o ponto no mapa”</b>, com imagem de satélite: <b>arraste</b> para mover, use os botões <b>+</b> e <b>−</b> (ou pinça com dois dedos) para aproximar e afastar, e <b>toque no lugar</b> para cravar o alfinete — as coordenadas aparecem embaixo do mapa. <b>“Recentrar mapa”</b> volta a vista para o começo. Confirmado o ponto, toque em <b>“Usar este ponto”</b> para preencher latitude e longitude no formulário; <b>Cancelar</b> fecha sem mudar nada. O nome do local continua sendo digitado à mão no campo <b>Ponto / local</b>.</li>
+      <li><b>“Ver no Google Maps”</b> — dentro da tela de escolher o ponto, abre o mesmo lugar no satélite do Google, que costuma ser mais nítido, para você conferir o local antes de marcar.</li>
+      <li>Também dá para <b>digitar as coordenadas</b> à mão nos campos Latitude/Longitude (ex.: 2.8235 e -60.6758). Latitude e longitude andam juntas: preencha as duas ou deixe as duas vazias.</li>
+    </ul>
+    <div class="tip">A imagem de satélite precisa de internet na primeira vez em cada região. Sem internet no campo, o caminho é o GPS.</div>
+
+    <h3>4. Registrar aves — aba Minha lista</h3>
+    <p>Na aba <b>Minha lista</b>, o cartão <b>“Registrar uma ave”</b> é onde você lança cada espécie vista:</p>
+    <ol>
+      <li><b>Passarinhada:</b> escolha a saída à qual o registro pertence. Se não houve agendamento, deixe <b>“Criar nova passarinhada pessoal”</b> e preencha <b>Data</b>, <b>Horário</b> e <b>Local da passarinhada</b> — o app cria a saída pessoal na hora.</li>
+      <li><b>Ave observada:</b> comece a digitar o nome e escolha a sugestão do catálogo (nome regional, inglês ou científico). Se a ave não estiver no catálogo, pode escrever o nome manualmente mesmo assim.</li>
+      <li><b>Quantidade:</b> quantos indivíduos você viu.</li>
+      <li><b>Localização do avistamento:</b> toque em <b>“Marcar com GPS”</b> para preencher latitude e longitude de onde a ave estava, ou digite as coordenadas. Sem coordenadas, o registro usa o ponto da saída no mapa.</li>
+      <li><b>Foto da ave (opcional):</b> toque no campo para fotografar na hora ou escolher uma foto da galeria. A foto fica guardada no aparelho e aparece no relatório.</li>
+      <li><b>Observações (opcional):</b> comportamento, habitat, luz — o que ajudar a lembrar.</li>
+      <li>Toque em <b>“Salvar observação”</b>. Repita para cada espécie da saída.</li>
+    </ol>
+    <p><b>Áudio do canto:</b> depois de salvar a ave, logo abaixo do formulário aparecem as opções de áudio daquele registro:</p>
+    <ul>
+      <li><b>“🎙 Gravar canto”</b> — grava pelo microfone do celular (o navegador pede permissão de microfone: toque em Permitir). Toque em <b>“⏹ Parar gravação”</b> para encerrar; a gravação para sozinha em 3 minutos.</li>
+      <li><b>“📎 Anexar áudio”</b> — escolhe um arquivo de áudio já gravado no celular (até 15 MB).</li>
+      <li>Cada ave aceita até <b>5 áudios</b>. Para ouvir, use o tocador que aparece no registro; para apagar um áudio, toque em <b>Excluir</b> ao lado dele.</li>
+    </ul>
+    <p><b>Outro caminho:</b> na aba Agenda, o botão <b>Aves (quantidade)</b> de uma saída abre o painel dela, onde você adiciona aves direto naquela saída (campos Ave, Quantidade, Foto, Latitude, Longitude e nota, botão <b>“Usar GPS”</b> e <b>“Adicionar à lista”</b>). Nesse painel, o <b>×</b> ao lado de uma ave exclui aquele registro, e tocar numa foto amplia a imagem.</p>
+    <p><b>Editar ou excluir um registro:</b> na sua lista de espécies (seção 5), cada registro tem <b>“Editar registro”</b> e <b>“Excluir registro”</b>. Ao editar, foto e áudios existentes são mantidos; <b>“Cancelar edição”</b> desiste. Excluir pede confirmação e não tem desfazer.</p>
+
+    <h3>5. Sua lista de espécies</h3>
+    <p>Ainda na aba <b>Minha lista</b>, embaixo do formulário fica a sua lista pessoal: o título mostra quantas <b>espécies</b> você já registrou e quantas têm <b>foto</b> (📷). Cada espécie mostra nome em inglês, total de indivíduos, em quantas saídas apareceu e a data do <b>último</b> registro, com link <b>mapa</b> quando há coordenadas.</p>
+    <ul>
+      <li>O <b>registro mais recente</b> de cada espécie fica visível, com data, local, quantidade, foto, áudios e os botões <b>Editar registro</b> / <b>Excluir registro</b>.</li>
+      <li>Os registros anteriores ficam guardados em <b>“Ver N registros anteriores”</b> — toque para abrir.</li>
+      <li>Saídas <b>canceladas</b> não entram na lista nem nas contagens.</li>
+      <li><b>“Primeiro registro”</b> (no relatório) significa a primeira vez que a espécie aparece nos registros deste app — é a sua lista crescendo.</li>
+    </ul>
+
+    <h3>6. Catálogo de espécies</h3>
+    <p>No fim da aba <b>Minha lista</b>, toque em <b>“Pesquisar catálogo de espécies”</b> para abrir a pesquisa. São <b>799 espécies de Roraima</b>. Digite nome regional, em inglês ou científico — a lista só aparece depois que você digita. No topo, a contagem mostra o total de espécies, migratórias e residentes.</p>
+    <ul>
+      <li><b>Selos:</b> <b>Residente</b> = presente o ano todo em Roraima; <b>Migratória</b> = presente só em parte do ano; <b>A confirmar</b> = ainda não há evidência suficiente para definir o ciclo dela.</li>
+      <li><b>“Registrada em:”</b> — lista os municípios onde a espécie já foi registrada. Se disser que não há registro municipal ainda, não quer dizer que a ave não ocorra: pode só faltar registro.</li>
+      <li><b>Caixinha “Só espécies registradas em (município)”</b> — marcada, a pesquisa mostra só as aves do município escolhido na tela inicial; desmarque para pesquisar no estado todo.</li>
+      <li><b>Habitat</b> e, quando houver, o link <b>“Ver referência”</b> aparecem em cada espécie.</li>
+      <li>Botões de cada espécie: <b>“+ Alvo na agenda”</b> coloca a ave nas aves-alvo do formulário de agendamento; <b>“Registrar ave”</b> já preenche o nome no formulário de registro.</li>
+      <li>Se a pesquisa passar de 100 resultados, o app mostra os 100 primeiros: refine o nome para achar a ave.</li>
+    </ul>
+
+    <h3>7. Aba Residentes</h3>
+    <p>A aba <b>Residentes</b> lista as aves do <b>município escolhido</b> na tela inicial (ou de Roraima inteira, se nenhum município estiver escolhido). O aviso no topo diz quantas espécies já foram registradas no município, quantas são residentes e quantas migratórias.</p>
+    <ul>
+      <li>Use os filtros <b>Todas / Residentes / Migratórias</b> (com a contagem de cada grupo) e a caixa de <b>busca</b> por nome regional, inglês ou científico.</li>
+      <li>Cada ave mostra o selo (Residente/Migratória/A confirmar), o habitat quando cadastrado e o botão <b>“+ Alvo na agenda”</b>, que já leva a espécie para o agendamento.</li>
+      <li>Não estar na lista do município <b>não significa</b> que a ave não ocorra ali — pode só faltar registro. Município com pouquíssimos registros mostra a lista do estado todo, com aviso.</li>
+    </ul>
+
+    <h3>8. Aba Migração</h3>
+    <p>A aba <b>Migração</b> mostra, <b>mês a mês</b>, as aves migratórias esperadas no norte da América do Sul. Toque num mês (cada botão mostra quantas espécies estão em trânsito) para ver:</p>
+    <ul>
+      <li><b>“Ida: rumo ao sul”</b> — aves se deslocando para o sul naquele mês (para as neárticas, é a chegada a Roraima).</li>
+      <li><b>“Volta: rumo ao norte”</b> — aves retornando ao norte.</li>
+      <li>Os selos <b>austral</b> (vem do sul do continente) e <b>neártico</b> (vem do Hemisfério Norte), o habitat e, quando houver, o link <b>“Fonte regional”</b>.</li>
+    </ul>
+    <div class="tip">É um padrão geral: as datas variam por ano e por local. Antes de vender uma saída por uma espécie migratória específica, confirme com registros recentes (WikiAves, eBird).</div>
+
+    <h3>9. Aba Mapa</h3>
+    <p>A aba <b>Mapa</b> mostra os <b>pontos dos seus registros</b> sobre imagem de satélite, com os limites dos estados e, em Roraima, os limites dos municípios.</p>
+    <ul>
+      <li><b>Estado / região:</b> escolha <b>Brasil</b> ou uma UF. No mapa do Brasil, <b>toque num estado</b> para abrir os registros dele. <b>“Ver Brasil todo”</b> volta para o país inteiro.</li>
+      <li><b>Mover e zoom:</b> arraste para mover; botões <b>+</b> e <b>−</b>, pinça com dois dedos ou roda do mouse para aproximar e afastar; <b>“Recentrar mapa”</b> volta à vista inicial. Aproximando em Roraima, os nomes dos municípios aparecem.</li>
+      <li><b>Filtrar espécie (opcional):</b> digite uma espécie para ver só os pontos dela — e, no cartão <b>“Áudios da espécie selecionada”</b>, ouvir as gravações que você fez dela.</li>
+      <li>Os pontos vêm das coordenadas do registro ou, se o registro não tiver, do GPS da saída. Saídas canceladas não entram.</li>
+      <li><b>“Baixar imagem do mapa (PNG)”</b> salva uma imagem do mapa para compartilhar ou guardar.</li>
+      <li>Com <b>Roraima</b> selecionada, o cartão <b>“Registros por município em Roraima”</b> traz a tabela de registros, fotos e áudios por município (incluindo os sem coordenadas).</li>
+    </ul>
+    <div class="tip">A imagem de satélite precisa de internet; sem internet, os limites e os pontos continuam visíveis sobre o fundo liso.</div>
+
+    <h3>10. Relatório da saída</h3>
+    <p>Na aba <b>Agenda</b>, toda saída com aves registradas ganha o botão <b>Relatório</b>. Ele abre o <b>“Relatório da passarinhada”</b>: cliente, data, hora, local, total de <b>espécies</b>, <b>indivíduos</b>, <b>fotos e áudios</b>, as <b>aves-alvo</b> vistas (✓) e as que faltaram (○), os <b>primeiros registros</b> no app, a lista completa — <b>🎯 Aves-alvo</b> em destaque e <b>“Demais espécies observadas no trajeto”</b> embaixo —, as <b>fotos da saída</b>, as observações e o link <b>“Ver ponto no mapa”</b>.</p>
+    <ul>
+      <li><b>“Enviar no WhatsApp”</b> — abre a conversa do cliente (telefone cadastrado na saída) com o relatório em texto pronto para enviar. As aves-alvo que faltaram vão como <b>“📌 Ficou para a próxima: …”</b>. Se a saída não tiver WhatsApp cadastrado, o app copia o texto para você colar na conversa.</li>
+      <li><b>“Copiar texto”</b> — copia o relatório para colar onde quiser: no seu próprio WhatsApp (para guardar e rever a sua lista), num e-mail, nas suas anotações.</li>
+      <li><b>“Imprimir / PDF”</b> — gera a versão para imprimir ou salvar em PDF, com fotos e o ponto da saída no mapa. No celular, escolha “Salvar como PDF” na tela de impressão e compartilhe o arquivo.</li>
+      <li><b>Fechar</b> volta para a Agenda.</li>
+    </ul>
+
+    <h3>11. Importar do eBird — aba Importar / backup</h3>
+    <ol>
+      <li>Na sua conta do eBird, baixe o arquivo <b>CSV</b> dos seus dados pessoais (My eBird → baixar dados).</li>
+      <li>No Passarinhadas, aba <b>Importar / backup</b>, cartão <b>“Importar registros do eBird”</b>: toque em <b>“Arquivo CSV/TXT do eBird”</b>, escolha o arquivo e toque em <b>“Importar arquivo”</b>.</li>
+      <li>As observações são agrupadas por data e checklist/local, virando saídas pessoais concluídas, com espécie, quantidade, coordenadas e comentários. Registros repetidos são ignorados — importar o mesmo arquivo de novo não duplica. Ao terminar, o app mostra quantas observações entraram e leva você para a Minha lista.</li>
+    </ol>
+    <div class="tip">O eBird não manda os arquivos das fotos no CSV. Se a ave tinha mídia lá, ela entra marcada como “mídia no eBird”, mas a foto precisa ser anexada manualmente ao registro aqui no app.</div>
+
+    <h3>12. Backup e restauração</h3>
+    <p>Suas saídas, registros, fotos e áudios ficam <b>só neste aparelho</b>. O backup é a sua cópia de segurança — faça de vez em quando e sempre antes de trocar de celular.</p>
+    <ul>
+      <li><b>“Baixar backup completo”</b> — baixa um arquivo <b>JSON</b> com saídas, observações, configurações, espécies cadastradas por você, fotos e áudios. Guarde o arquivo fora do navegador: no seu e-mail, no Google Drive, num pendrive.</li>
+      <li><b>“Exportar observações CSV”</b> — baixa uma planilha com todos os registros (data, saída, município, espécie, quantidade, coordenadas, foto, notas), boa para abrir no Excel ou guardar como lista.</li>
+      <li><b>Restaurar:</b> em <b>“Restaurar backup JSON”</b>, escolha o arquivo de backup e toque em <b>“Restaurar backup”</b>. Sem marcar nada, o app <b>junta</b> o backup com o que já existe (sem duplicar saídas). Marcando <b>“Substituir os dados locais ao restaurar”</b>, ele <b>troca tudo</b> pelo conteúdo do arquivo — use ao estrear um celular novo.</li>
+      <li>O cartão <b>“Neste aparelho”</b>, no topo da aba, resume o que você tem guardado: saídas, registros, espécies registradas, fotos, áudios, tamanho do catálogo, quando foi a última sincronização e quando foi o <b>último backup</b>. Se disser “nenhum backup feito ainda”, faça um agora.</li>
+    </ul>
+    <div class="tip">Atenção: limpar os dados do navegador, desinstalar o app ou trocar de celular sem backup apaga os registros locais. O backup JSON é o que traz tudo de volta.</div>
+
+    <h3>13. Contribuir para o catálogo e sincronizar</h3>
+    <p>Na aba <b>Minha lista</b>, o cartão <b>“Contribuir para o catálogo”</b> serve para cadastrar uma espécie que ainda não está no catálogo e para atualizar o catálogo compartilhado.</p>
+    <ol>
+      <li>Preencha <b>Nome regional</b>, <b>Nome em inglês</b> e <b>Nome científico</b> (no formato <i>Gênero espécie</i>), todos obrigatórios.</li>
+      <li><b>Status de ocorrência:</b> deixe <b>“A confirmar”</b> se não houver evidência suficiente. Para marcar <b>Residente</b> ou <b>Migratória</b>, preencha também a <b>Fonte / evidência</b> (link ou referência do registro) — sem fonte, o app não aceita a classificação. <b>Habitat</b> é opcional.</li>
+      <li>Toque em <b>“Salvar espécie no catálogo”</b>. Ela entra no seu aparelho na hora, como “a confirmar”.</li>
+      <li><b>“Sincronizar catálogo”</b> — com internet, toque <b>antes de sair para a passarinhada</b>: baixa a versão mais recente do catálogo compartilhado (o app mostra “Catálogo sincronizado: N espécies”) e envia as espécies que você cadastrou, que passam a valer para todos na próxima sincronização deles. Depois de sincronizar uma vez, o catálogo continua disponível offline.</li>
+    </ul>
+    <div class="tip">Só o catálogo de espécies sincroniza. Suas saídas, registros, fotos e áudios nunca saem do seu aparelho — compartilhar o link do app compartilha só o aplicativo, não os seus dados.</div>
+
+    <h3>14. Rodapé e doação Pix</h3>
+    <p>No rodapé aparece a <b>versão do app</b> (ex.: “Passarinhadas · Versão 1.5.8 · Roraima”) — confira esse número quando quiser saber se o celular já está com a versão nova. O <b>@normandiabirdingexperts</b> abre o Instagram.</p>
+    <p>O app é gratuito. Quem quiser apoiar toca em <b>“❤️ Apoie o Passarinhadas — doe via Pix”</b>: abre o <b>QR code</b> para escanear no app do banco, ou use <b>“Copiar chave Pix”</b> / <b>“Copiar código Pix”</b> (copia e cola). O valor é escolhido na hora de pagar.</p>
+
+    <h3>15. Situações e dicas</h3>
+    <ul>
+      <li><b>O app não atualizou / “não mudou nada”:</b> feche o app de vez (tire da lista de aplicativos recentes) e abra de novo pelo ícone, com internet. Confira a <b>versão no rodapé</b>. Se o ícone da tela inicial continuar antigo, remova o ícone e adicione de novo pelo link (menu ⋮ → “Adicionar à tela inicial”) — isso não apaga seus registros. <b>Não limpe os dados do navegador</b> para forçar atualização: isso apaga saídas e registros locais.</li>
+      <li><b>Sem internet no campo:</b> agenda, registro de aves, foto, áudio, GPS, catálogo e listas funcionam offline. Só o satélite dos mapas pode ficar sem imagem em lugar novo, e a sincronização do catálogo espera a internet voltar.</li>
+      <li><b>O GPS não marca:</b> confira se a <b>localização</b> do celular está ligada e se o navegador tem <b>permissão de localização</b> (Configurações do celular → Aplicativos → Chrome → Permissões → Localização → Permitir). Céu aberto ajuda; em mata fechada pode demorar. Se não der, digite as coordenadas ou marque depois em “Escolher no mapa”.</li>
+      <li><b>A sincronização falhou:</b> quase sempre é falta de internet. Conecte-se e toque de novo em <b>“Sincronizar catálogo”</b>. Nada se perde: o catálogo anterior continua no aparelho.</li>
+      <li><b>Não consigo gravar o canto:</b> confira a <b>permissão de microfone</b> do navegador para o site. Se o navegador não gravar, use <b>“📎 Anexar áudio”</b> com um arquivo gravado no gravador do celular.</li>
+      <li><b>Trocar de celular:</b> no celular antigo, <b>“Baixar backup completo”</b> e guarde o arquivo; no novo, abra o link, adicione à tela inicial, vá em Importar / backup, escolha o arquivo, marque <b>“Substituir os dados locais ao restaurar”</b> e toque em <b>“Restaurar backup”</b>. Saídas, registros, fotos e áudios voltam juntos.</li>
+      <li><b>Compartilhar o app:</b> mande o link do Passarinhadas para quem quiser. Cada pessoa começa com o app vazio no próprio aparelho — seus registros não vão junto, e o que ela registrar fica só no aparelho dela. O que é comum a todos é o catálogo de espécies sincronizado.</li>
+      <li><b>Ave que você viu não está no catálogo:</b> registre pelo nome mesmo assim (digitando manualmente) e, se quiser, cadastre a espécie em “Contribuir para o catálogo” para ela entrar na lista de todos.</li>
+    </ul>
+    <p>Boas passarinhadas! 🐦</p>
+    <div class="acts"><button type="button" class="pri" onclick="closeHelp()">Fechar</button></div>
+  </div>
+</div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.5.7";
+const APP_VERSION="1.5.8";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -1086,6 +1270,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeReport();close
 const PIX_KEY="b66c7944-cad2-400d-bc54-859b85cb72ef";
 const PIX_CODE="00020126580014br.gov.bcb.pix0136b66c7944-cad2-400d-bc54-859b85cb72ef5204000053039865802BR5923JOELDSON PEIXOTO HABERT6009NORMANDIA62230519DOACAOPASSARINHADAS6304650B";
 function openDonate(){$("donate-modal").classList.remove("hide")}
+function openHelp(){$("help-modal").classList.remove("hide")}
+function closeHelp(){$("help-modal").classList.add("hide")}
 function closeDonate(){$("donate-modal").classList.add("hide")}
 async function copyPixText(t,msg){try{await navigator.clipboard.writeText(t);$("donate-msg").textContent=msg}catch(e){$("donate-msg").textContent="Não foi possível copiar automaticamente. Copie manualmente: "+t}}
 function copyPixKey(){copyPixText(PIX_KEY,"Chave Pix copiada. Cole no app do seu banco.")}
