@@ -292,7 +292,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.5.6</span> · Roraima<br>© 2026 Joeldson Habert · Guia de observação de aves em Normandia — <a href="https://www.instagram.com/normandiabirdingexperts" target="_blank" rel="noopener">@normandiabirdingexperts</a><br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.5.7</span> · Roraima<br>© 2026 Joeldson Habert · Guia de observação de aves em Normandia — <a href="https://www.instagram.com/normandiabirdingexperts" target="_blank" rel="noopener">@normandiabirdingexperts</a><br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -318,7 +318,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
     <canvas id="pickerCanvas" class="bird-map" tabindex="0" aria-label="Mapa de satélite de Roraima; toque no ponto desejado para marcá-lo"></canvas>
     <div id="picker-coords" class="sub" aria-live="polite" style="margin-top:8px">Toque no mapa para marcar o ponto.</div>
     <p class="sub">A imagem de satélite precisa de internet na primeira vez; sem internet, use o botão “Usar GPS para o ponto”.</p>
-    <div class="acts"><button type="button" class="pri" onclick="usePickedPoint()">Usar este ponto</button><button type="button" onclick="closePointPicker()">Cancelar</button></div>
+    <div class="acts"><button type="button" class="pri" onclick="usePickedPoint()">Usar este ponto</button><button type="button" onclick="openPickerInGoogleMaps()">Ver no Google Maps</button><button type="button" onclick="closePointPicker()">Cancelar</button></div>
   </div>
 </div>
 
@@ -337,7 +337,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.5.6";
+const APP_VERSION="1.5.7";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -490,7 +490,7 @@ function pickerUpdateLabel(){const box=$("picker-coords");if(!box)return;box.tex
 async function drawPickerMap(){
   const canvas=$("pickerCanvas");if(!canvas)return;const drawId=++pickerDrawId;
   const width=Math.max(320,Math.round(canvas.clientWidth||800)),height=Math.max(320,Math.round(canvas.clientHeight||420)),ratio=Math.max(1,window.devicePixelRatio||1);
-  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);const ctx=canvas.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);
+  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);const ctx=canvas.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   const rr=UF_GEO.find(f=>f.uf==="RR"),b=geometryBounds(rr),padX=(b.maxX-b.minX)*0.08,padY=(b.maxY-b.minY)*0.08,minX=b.minX-padX,maxX=b.maxX+padX,minY=b.minY-padY,maxY=b.maxY+padY,spanX=Math.max(.0001,maxX-minX),spanY=Math.max(.0001,maxY-minY),fit=Math.min((width-36)/(spanX*256),(height-68)/(spanY*256)),zoom=Math.max(1,Math.min(2048,pickerView.zoom)),z=Math.max(2,Math.min(18,Math.ceil(Math.log2(Math.max(1,fit*zoom))))),worldSize=256*Math.pow(2,z),scale=fit*zoom/Math.pow(2,z),pixelScale=worldSize*scale,center=mapMercator(pickerCenter.lon,pickerCenter.lat),centerScreenY=(height-22)/2,dx=width/2-center.x*pixelScale+pickerView.panX,dy=centerScreenY-center.y*pixelScale+pickerView.panY;
   const tileSize=256*scale,n=Math.pow(2,z),x0=Math.max(0,Math.floor((0-dx)/tileSize)),x1=Math.min(n-1,Math.floor((width-dx)/tileSize)),y0=Math.max(0,Math.floor((0-dy)/tileSize)),y1=Math.min(n-1,Math.floor((height-dy)/tileSize)),requests=[];
   for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)requests.push({x:tx,y:ty,p:tileImage(z,tx,ty)});
@@ -520,12 +520,13 @@ function openPointPicker(){
     c.addEventListener("pointermove",e=>{if(!pickerPointers.has(e.pointerId))return;pickerPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!pickerPointer||pickerPointer.id!==e.pointerId)return;const dx=e.clientX-pickerPointer.x,dy=e.clientY-pickerPointer.y;if(Math.abs(e.clientX-pickerPointer.startX)+Math.abs(e.clientY-pickerPointer.startY)>5){pickerDragMoved=true;c.classList.add("dragging")}if(pickerDragMoved){pickerView.panX+=dx;pickerView.panY+=dy;pickerPointer.x=e.clientX;pickerPointer.y=e.clientY;if(!pickerRenderFrame)pickerRenderFrame=setTimeout(()=>{pickerRenderFrame=0;drawPickerMap()},55)}});
     const endPick=e=>{if(e&&pickerPointers.has(e.pointerId))pickerPointers.delete(e.pointerId);if(!pickerPointers.size){pickerPointer=null;c.classList.remove("dragging");if(pickerDragMoved)setTimeout(()=>{pickerDragMoved=false},150)}};
     c.addEventListener("pointerup",endPick);c.addEventListener("pointercancel",endPick);
-    c.addEventListener("click",e=>{if(pickerDragMoved){pickerDragMoved=false;return}if(!pickerTransform)return;const rect=c.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,t=pickerTransform,ll=mapInverseMercator((x-t.dx)/t.pixelScale,(y-t.dy)/t.pixelScale);if(!validCoords(ll.lat,ll.lon))return;pickerPoint={lat:+ll.lat.toFixed(6),lon:+ll.lon.toFixed(6)};pickerCenter={lat:pickerPoint.lat,lon:pickerPoint.lon};drawPickerMap()});
+    c.addEventListener("click",e=>{if(pickerDragMoved){pickerDragMoved=false;return}if(!pickerTransform)return;const rect=c.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,t=pickerTransform,ll=mapInverseMercator((x-t.dx)/t.pixelScale,(y-t.dy)/t.pixelScale);if(!validCoords(ll.lat,ll.lon))return;pickerPoint={lat:+ll.lat.toFixed(6),lon:+ll.lon.toFixed(6)};drawPickerMap()});
     c.addEventListener("wheel",e=>{e.preventDefault();zoomPicker(Math.exp(Math.max(-1.2,Math.min(1.2,-e.deltaY*.0015))),e.clientX,e.clientY)},{passive:false});
     c.addEventListener("dblclick",e=>{e.preventDefault();zoomPicker(2,e.clientX,e.clientY)});
   }
   requestAnimationFrame(()=>drawPickerMap());
 }
+function openPickerInGoogleMaps(){const p=pickerPoint||pickerCenter;window.open(`https://www.google.com/maps/@${p.lat},${p.lon},17z/data=!3m1!1e3`,"_blank")}
 function closePointPicker(){$("picker-modal").classList.add("hide")}
 function usePickedPoint(){if(!pickerPoint){pickerUpdateLabel();return}$("tla").value=pickerPoint.lat.toFixed(6);$("tlo").value=pickerPoint.lon.toFixed(6);closePointPicker();$("tla").scrollIntoView({behavior:"smooth",block:"center"})}
 function parseCSV(text){text=text.replace(/^\uFEFF/,"");const first=text.split(/\r?\n/,1)[0]||"",counts={",":0,";":0,"\t":0};let q=false;for(const c of first){if(c==='"')q=!q;else if(!q&&Object.prototype.hasOwnProperty.call(counts,c))counts[c]++}const delim=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(c===delim&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(x=>x.trim()))rows.push(row);return rows}
@@ -641,7 +642,7 @@ function tileImage(z,x,y){const key=`${z}/${x}/${y}`;if(mapTileCache.has(key))re
 async function drawBirdMapOn(canvas,exportMode=false){
   const drawId=exportMode?mapDrawId:++mapDrawId;
   const width=exportMode?1600:Math.max(320,Math.round(canvas.clientWidth||800)),height=exportMode?900:Math.max(320,Math.round(canvas.clientHeight||420)),ratio=exportMode?1:Math.max(1,window.devicePixelRatio||1);
-  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);const ctx=canvas.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#e2ece9";ctx.fillRect(0,0,width,height);
+  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);const ctx=canvas.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.fillStyle="#e2ece9";ctx.fillRect(0,0,width,height);
   const selected=mapUF&&mapUF!=="BR"?UF_GEO.find(s=>s.uf===mapUF):null,features=UF_GEO,b=selected?geometryBounds(selected):features.reduce((acc,f)=>{const x=geometryBounds(f);return{minX:Math.min(acc.minX,x.minX),minY:Math.min(acc.minY,x.minY),maxX:Math.max(acc.maxX,x.maxX),maxY:Math.max(acc.maxY,x.maxY)}},{minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity});
   const padX=(b.maxX-b.minX)*0.08,padY=(b.maxY-b.minY)*0.08,minX=b.minX-padX,maxX=b.maxX+padX,minY=b.minY-padY,maxY=b.maxY+padY,spanX=Math.max(.0001,maxX-minX),spanY=Math.max(.0001,maxY-minY),fit=Math.min((width-36)/(spanX*256),(height-68)/(spanY*256)),zoom=exportMode?1:Math.max(1,Math.min(12,mapView.zoom)),z=Math.max(2,Math.min(18,Math.ceil(Math.log2(Math.max(1,fit*zoom))))),worldSize=256*Math.pow(2,z),scale=fit*zoom/Math.pow(2,z),pixelScale=worldSize*scale,centerX=(minX+maxX)/2,centerY=(minY+maxY)/2,centerScreenY=(height-22)/2,panX=exportMode?0:mapView.panX,panY=exportMode?0:mapView.panY,dx=width/2-centerX*pixelScale+panX,dy=centerScreenY-centerY*pixelScale+panY;
   const tileSize=256*scale,n=Math.pow(2,z),x0=Math.max(0,Math.floor((0-dx)/tileSize)),x1=Math.min(n-1,Math.floor((width-dx)/tileSize)),y0=Math.max(0,Math.floor((0-dy)/tileSize)),y1=Math.min(n-1,Math.floor((height-dy)/tileSize)),requests=[];
