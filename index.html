@@ -194,14 +194,14 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
       <h2>Mapa dos registros</h2>
       <p class="sub">Selecione Brasil ou uma UF. No mapa do Brasil, toque em um estado para abrir seus registros. Arraste para mover e use a roda do mouse, pinça/toque ou os botões para aproximar e afastar. Os pontos vêm das coordenadas da observação ou do GPS da saída.</p>
       <div class="row map-controls">
-        <div><label for="mapUF">Estado / região</label><select id="mapUF" onchange="mapUF=this.value;resetMapView();renderMap()"></select></div>
+        <div><label for="mapUF">Estado / região</label><select id="mapUF" onchange="mapUF=this.value;if(mapUF==='RR'&&selectedMapMunFeature())mapMunFocus=true;else resetMapView();renderMap()"></select></div>
         <div><label for="mapSpecies">Filtrar espécie (opcional)</label><input id="mapSpecies" list="spl" autocomplete="off" placeholder="Todas as espécies" onchange="renderMap()"></div>
       </div>
       <div id="mapMetrics" class="map-metrics" aria-live="polite"></div>
-      <div class="acts map-nav" aria-label="Controles de zoom do mapa"><button type="button" aria-label="Aproximar mapa" onclick="zoomMap(1.35)">+</button><button type="button" aria-label="Afastar mapa" onclick="zoomMap(1/1.35)">−</button><button type="button" onclick="resetMapView();renderMap()">Recentrar mapa</button></div>
+      <div class="acts map-nav" aria-label="Controles de zoom do mapa"><button type="button" aria-label="Aproximar mapa" onclick="zoomMap(1.35)">+</button><button type="button" aria-label="Afastar mapa" onclick="zoomMap(1/1.35)">−</button><button type="button" onclick="recentreMap()">Recentrar mapa</button><button type="button" id="roads-btn-map" aria-pressed="true" onclick="toggleRoads()">Estradas: ligadas</button></div>
       <canvas id="mapCanvas" class="bird-map" tabindex="0" aria-label="Mapa do Brasil com registros geolocalizados; toque em um estado para selecioná-lo"></canvas>
       <div class="acts"><button type="button" class="pri" onclick="downloadBirdMap(this)">Baixar imagem do mapa (PNG)</button><button type="button" onclick="mapUF='BR';$('mapUF').value='BR';resetMapView();renderMap()">Ver Brasil todo</button></div>
-      <div class="map-credit">Imagem: Esri World Imagery. Limites estaduais: IBGE. Limites municipais de Roraima: IBGE, API de Malhas v3. A imagem de satélite precisa de conexão; os limites e pontos continuam visíveis sem internet.</div>
+      <div class="map-credit">Imagem: Esri World Imagery. Estradas: Esri World Transportation. Limites estaduais: IBGE. Limites municipais de Roraima: IBGE, API de Malhas v3. A imagem de satélite e as estradas precisam de conexão; os limites e pontos continuam visíveis sem internet.</div>
     </div>
     <div id="rrMunicipalCard" class="card hide"><h2>Registros por município em Roraima</h2><p id="rrMunicipalNote" class="sub"></p><div class="muni-scroll"><table class="muni-table"><thead><tr><th>Município</th><th>Registros</th><th>Fotos</th><th>Áudios</th></tr></thead><tbody id="rrMunicipalRows"></tbody><tfoot id="rrMunicipalFoot"></tfoot></table></div></div>
     <div class="card"><h2>Áudios da espécie selecionada</h2><div id="mapSounds" class="sub">Escolha uma espécie para filtrar as gravações.</div></div>
@@ -305,7 +305,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.5.8</span> · Roraima<br>© 2026 Joeldson Habert · Guia de observação de aves em Normandia — <a href="https://www.instagram.com/normandiabirdingexperts" target="_blank" rel="noopener">@normandiabirdingexperts</a><br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.5.9</span> · Roraima<br>© 2026 Joeldson Habert · Guia de observação de aves em Normandia — <a href="https://www.instagram.com/normandiabirdingexperts" target="_blank" rel="noopener">@normandiabirdingexperts</a><br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -327,10 +327,10 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
   <div class="report-sheet">
     <h2>Escolher o ponto no mapa</h2>
     <p class="sub">Arraste para mover, use os botões +/− ou a roda do mouse para aproximar. Toque no ponto desejado no mapa de satélite para marcar o alfinete. O nome do local continua sendo digitado no formulário.</p>
-    <div class="acts map-nav" aria-label="Controles de zoom do mapa"><button type="button" aria-label="Aproximar mapa" onclick="zoomPicker(2)">+</button><button type="button" aria-label="Afastar mapa" onclick="zoomPicker(1/2)">−</button><button type="button" onclick="resetPickerView();drawPickerMap()">Recentrar mapa</button></div>
+    <div class="acts map-nav" aria-label="Controles de zoom do mapa"><button type="button" aria-label="Aproximar mapa" onclick="zoomPicker(2)">+</button><button type="button" aria-label="Afastar mapa" onclick="zoomPicker(1/2)">−</button><button type="button" onclick="resetPickerView();drawPickerMap()">Recentrar mapa</button><button type="button" id="roads-btn-picker" aria-pressed="true" onclick="toggleRoads()">Estradas: ligadas</button></div>
     <canvas id="pickerCanvas" class="bird-map" tabindex="0" aria-label="Mapa de satélite de Roraima; toque no ponto desejado para marcá-lo"></canvas>
     <div id="picker-coords" class="sub" aria-live="polite" style="margin-top:8px">Toque no mapa para marcar o ponto.</div>
-    <p class="sub">A imagem de satélite precisa de internet na primeira vez; sem internet, use o botão “Usar GPS para o ponto”.</p>
+    <p class="sub">A imagem de satélite e as estradas (Esri) precisam de internet na primeira vez; sem internet, use o botão “Usar GPS para o ponto”.</p>
     <div class="acts"><button type="button" class="pri" onclick="usePickedPoint()">Usar este ponto</button><button type="button" onclick="openPickerInGoogleMaps()">Ver no Google Maps</button><button type="button" onclick="closePointPicker()">Cancelar</button></div>
   </div>
 </div>
@@ -389,6 +389,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
     <ul>
       <li><b>“Usar GPS para o ponto”</b> — use quando você já estiver no local. O celular pede permissão de localização: toque em <b>Permitir</b>. O botão mostra “Buscando localização…” e preenche latitude e longitude sozinho. Funciona <b>sem internet</b> (o GPS é do aparelho), mas pode demorar alguns segundos em mata fechada ou dentro de casa — céu aberto ajuda. Se aparecer “GPS indisponível”, confira se a localização do celular está ligada e se o navegador tem permissão (seção 15).</li>
       <li><b>“Escolher no mapa”</b> — use para marcar de casa, planejando a saída. Abre a tela <b>“Escolher o ponto no mapa”</b>, com imagem de satélite: <b>arraste</b> para mover, use os botões <b>+</b> e <b>−</b> (ou pinça com dois dedos) para aproximar e afastar, e <b>toque no lugar</b> para cravar o alfinete — as coordenadas aparecem embaixo do mapa. <b>“Recentrar mapa”</b> volta a vista para o começo. Confirmado o ponto, toque em <b>“Usar este ponto”</b> para preencher latitude e longitude no formulário; <b>Cancelar</b> fecha sem mudar nada. O nome do local continua sendo digitado à mão no campo <b>Ponto / local</b>.</li>
+      <li><b>“Estradas: ligadas/desligadas”</b> — mostra ou esconde a <b>malha viária</b> (rodovias e estradas principais, com o número delas) sobre o satélite, para se orientar até o ponto. Vem ligada; toque para desligar se a imagem ficar poluída. As estradas precisam de internet, igual ao satélite.</li>
       <li><b>“Ver no Google Maps”</b> — dentro da tela de escolher o ponto, abre o mesmo lugar no satélite do Google, que costuma ser mais nítido, para você conferir o local antes de marcar.</li>
       <li>Também dá para <b>digitar as coordenadas</b> à mão nos campos Latitude/Longitude (ex.: 2.8235 e -60.6758). Latitude e longitude andam juntas: preencha as duas ou deixe as duas vazias.</li>
     </ul>
@@ -454,14 +455,16 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
     <h3>9. Aba Mapa</h3>
     <p>A aba <b>Mapa</b> mostra os <b>pontos dos seus registros</b> sobre imagem de satélite, com os limites dos estados e, em Roraima, os limites dos municípios.</p>
     <ul>
+      <li><b>Município selecionado:</b> o município escolhido na tela inicial já vem <b>destacado em amarelo e enquadrado</b> no mapa. Trocar o município muda o destaque; <b>“Recentrar mapa”</b> volta para ele.</li>
       <li><b>Estado / região:</b> escolha <b>Brasil</b> ou uma UF. No mapa do Brasil, <b>toque num estado</b> para abrir os registros dele. <b>“Ver Brasil todo”</b> volta para o país inteiro.</li>
+      <li><b>Estradas:</b> o botão <b>“Estradas: ligadas/desligadas”</b> mostra ou esconde a malha viária sobre o satélite (rodovias e estradas principais). Vem ligada e também sai na imagem PNG baixada. Precisa de internet, igual ao satélite; ramais e estradas de terra menores podem não aparecer.</li>
       <li><b>Mover e zoom:</b> arraste para mover; botões <b>+</b> e <b>−</b>, pinça com dois dedos ou roda do mouse para aproximar e afastar; <b>“Recentrar mapa”</b> volta à vista inicial. Aproximando em Roraima, os nomes dos municípios aparecem.</li>
       <li><b>Filtrar espécie (opcional):</b> digite uma espécie para ver só os pontos dela — e, no cartão <b>“Áudios da espécie selecionada”</b>, ouvir as gravações que você fez dela.</li>
       <li>Os pontos vêm das coordenadas do registro ou, se o registro não tiver, do GPS da saída. Saídas canceladas não entram.</li>
       <li><b>“Baixar imagem do mapa (PNG)”</b> salva uma imagem do mapa para compartilhar ou guardar.</li>
       <li>Com <b>Roraima</b> selecionada, o cartão <b>“Registros por município em Roraima”</b> traz a tabela de registros, fotos e áudios por município (incluindo os sem coordenadas).</li>
     </ul>
-    <div class="tip">A imagem de satélite precisa de internet; sem internet, os limites e os pontos continuam visíveis sobre o fundo liso.</div>
+    <div class="tip">A imagem de satélite e as estradas precisam de internet; sem internet, os limites e os pontos continuam visíveis sobre o fundo liso.</div>
 
     <h3>10. Relatório da saída</h3>
     <p>Na aba <b>Agenda</b>, toda saída com aves registradas ganha o botão <b>Relatório</b>. Ele abre o <b>“Relatório da passarinhada”</b>: cliente, data, hora, local, total de <b>espécies</b>, <b>indivíduos</b>, <b>fotos e áudios</b>, as <b>aves-alvo</b> vistas (✓) e as que faltaram (○), os <b>primeiros registros</b> no app, a lista completa — <b>🎯 Aves-alvo</b> em destaque e <b>“Demais espécies observadas no trajeto”</b> embaixo —, as <b>fotos da saída</b>, as observações e o link <b>“Ver ponto no mapa”</b>.</p>
@@ -501,7 +504,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
     <div class="tip">Só o catálogo de espécies sincroniza. Suas saídas, registros, fotos e áudios nunca saem do seu aparelho — compartilhar o link do app compartilha só o aplicativo, não os seus dados.</div>
 
     <h3>14. Rodapé e doação Pix</h3>
-    <p>No rodapé aparece a <b>versão do app</b> (ex.: “Passarinhadas · Versão 1.5.8 · Roraima”) — confira esse número quando quiser saber se o celular já está com a versão nova. O <b>@normandiabirdingexperts</b> abre o Instagram.</p>
+    <p>No rodapé aparece a <b>versão do app</b> (ex.: “Passarinhadas · Versão 1.5.9 · Roraima”) — confira esse número quando quiser saber se o celular já está com a versão nova. O <b>@normandiabirdingexperts</b> abre o Instagram.</p>
     <p>O app é gratuito. Quem quiser apoiar toca em <b>“❤️ Apoie o Passarinhadas — doe via Pix”</b>: abre o <b>QR code</b> para escanear no app do banco, ou use <b>“Copiar chave Pix”</b> / <b>“Copiar código Pix”</b> (copia e cola). O valor é escolhido na hora de pagar.</p>
 
     <h3>15. Situações e dicas</h3>
@@ -521,7 +524,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.5.8";
+const APP_VERSION="1.5.9";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
@@ -640,7 +643,7 @@ const sv=(k,v)=>{
   return true;
 };
 let cfg=ld("bd_cfg",{uf:"RR",mun:""}), trips=ld("bd_trips",[]), userSpecies=ld("bd_species",[]), syncSpecies=ld("bd_species_sync",[]), selM=new Date().getMonth()+1;
-let mapUF="BR",mapDrawId=0,mapTileCache=new Map(),mapTransform=null,mapView={zoom:1,panX:0,panY:0},mapPointer=null,mapPointers=new Map(),mapPinch=null,mapDragMoved=false,mapRenderFrame=0;
+let showRoads=true,mapUF="BR",mapMunFocus=false,mapMunFocused="",mapDrawId=0,mapTileCache=new Map(),mapTransform=null,mapView={zoom:1,panX:0,panY:0},mapPointer=null,mapPointers=new Map(),mapPinch=null,mapDragMoved=false,mapRenderFrame=0;
 let lim=40,openId=null,lg={la:"",lo:""},photoDB=null,photoUrls=[],photoReady=null,mediaInitError=null,rec=null,lastQ=null,editingObservation=null;
 const pad=n=>String(n).padStart(2,"0");
 const hoje=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
@@ -677,12 +680,13 @@ async function drawPickerMap(){
   canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);const ctx=canvas.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   const rr=UF_GEO.find(f=>f.uf==="RR"),b=geometryBounds(rr),padX=(b.maxX-b.minX)*0.08,padY=(b.maxY-b.minY)*0.08,minX=b.minX-padX,maxX=b.maxX+padX,minY=b.minY-padY,maxY=b.maxY+padY,spanX=Math.max(.0001,maxX-minX),spanY=Math.max(.0001,maxY-minY),fit=Math.min((width-36)/(spanX*256),(height-68)/(spanY*256)),zoom=Math.max(1,Math.min(2048,pickerView.zoom)),z=Math.max(2,Math.min(18,Math.ceil(Math.log2(Math.max(1,fit*zoom))))),worldSize=256*Math.pow(2,z),scale=fit*zoom/Math.pow(2,z),pixelScale=worldSize*scale,center=mapMercator(pickerCenter.lon,pickerCenter.lat),centerScreenY=(height-22)/2,dx=width/2-center.x*pixelScale+pickerView.panX,dy=centerScreenY-center.y*pixelScale+pickerView.panY;
   const tileSize=256*scale,n=Math.pow(2,z),x0=Math.max(0,Math.floor((0-dx)/tileSize)),x1=Math.min(n-1,Math.floor((width-dx)/tileSize)),y0=Math.max(0,Math.floor((0-dy)/tileSize)),y1=Math.min(n-1,Math.floor((height-dy)/tileSize)),requests=[];
-  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)requests.push({x:tx,y:ty,p:tileImage(z,tx,ty)});
+  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){requests.push({x:tx,y:ty,p:tileImage(z,tx,ty)});if(showRoads)requests.push({x:tx,y:ty,roads:true,p:tileImage(z,tx,ty,true)})}
   const tilesReady=Promise.all(requests.map(t=>t.p)),hasTiles=await Promise.race([tilesReady.then(()=>true),new Promise(resolve=>setTimeout(()=>resolve(false),450))]);
   if(!hasTiles)tilesReady.then(()=>{if(drawId===pickerDrawId)drawPickerMap()});
   if(drawId!==pickerDrawId)return;
   ctx.fillStyle="#cddfdc";ctx.fillRect(0,0,width,height);
-  for(const t of requests){const img=mapTileCache.get(`${z}/${t.x}/${t.y}`);if(img)try{ctx.drawImage(img,dx+t.x*tileSize,dy+t.y*tileSize,tileSize,tileSize)}catch(e){}}
+  for(const t of requests){if(t.roads)continue;const img=mapTileCache.get(`${z}/${t.x}/${t.y}`);if(img)try{ctx.drawImage(img,dx+t.x*tileSize,dy+t.y*tileSize,tileSize,tileSize)}catch(e){}}
+  if(showRoads)for(const t of requests){if(!t.roads)continue;const img=mapTileCache.get(`r/${z}/${t.x}/${t.y}`);if(img)try{ctx.drawImage(img,dx+t.x*tileSize,dy+t.y*tileSize,tileSize,tileSize)}catch(e){}}
   const project=(lon,lat)=>{const p=mapMercator(lon,lat);return{x:dx+p.x*pixelScale,y:dy+p.y*pixelScale}};
   for(const feature of UF_GEO){ctx.beginPath();for(const poly of geometryPolygons(feature.geometry))for(const ring of poly){ring.forEach((c,i)=>{const p=project(c[0],c[1]);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)});ctx.closePath()}ctx.fillStyle=feature.uf==="RR"?"rgba(255,205,64,.18)":"rgba(18,53,57,.08)";try{ctx.fill("evenodd")}catch(e){ctx.fill()}ctx.strokeStyle=feature.uf==="RR"?"#ffcf46":"rgba(255,255,255,.88)";ctx.lineWidth=feature.uf==="RR"?2.2:1;ctx.stroke()}
   if(pickerPoint){const p=project(pickerPoint.lon,pickerPoint.lat);ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);ctx.fillStyle="#ef553f";ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#fff";ctx.stroke();ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill()}
@@ -822,29 +826,36 @@ function geoContains(geometry,lon,lat){const polygons=geometry.type==="Polygon"?
 function stateAtPoint(lon,lat){for(const s of UF_GEO)if(geoContains(s.geometry,lon,lat))return s.uf;return""}
 function geometryPolygons(geometry){return geometry.type==="Polygon"?[geometry.coordinates]:geometry.coordinates}
 function geometryBounds(feature){let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(const poly of geometryPolygons(feature.geometry))for(const ring of poly)for(const c of ring){const p=mapMercator(c[0],c[1]);minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y)}return{minX,minY,maxX,maxY}}
-function tileImage(z,x,y){const key=`${z}/${x}/${y}`;if(mapTileCache.has(key))return Promise.resolve(mapTileCache.get(key));return new Promise(resolve=>{const img=new Image();img.crossOrigin="anonymous";img.onload=()=>{mapTileCache.set(key,img);resolve(img)};img.onerror=()=>{mapTileCache.set(key,null);resolve(null)};img.src=`https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`})}
+function tileImage(z,x,y,roads){const key=(roads?"r/":"")+`${z}/${x}/${y}`;if(mapTileCache.has(key))return Promise.resolve(mapTileCache.get(key));return new Promise(resolve=>{const img=new Image();img.crossOrigin="anonymous";img.onload=()=>{mapTileCache.set(key,img);resolve(img)};img.onerror=()=>{mapTileCache.set(key,null);resolve(null)};img.src=`https://services.arcgisonline.com/ArcGIS/rest/services/${roads?"Reference/World_Transportation":"World_Imagery"}/MapServer/tile/${z}/${y}/${x}`})}
+function toggleRoads(){showRoads=!showRoads;for(const id of["roads-btn-map","roads-btn-picker"]){const b=$(id);if(b){b.textContent=showRoads?"Estradas: ligadas":"Estradas: desligadas";b.setAttribute("aria-pressed",showRoads?"true":"false")}}if(!$("map").classList.contains("hide"))renderMap();if(!$("picker-modal").classList.contains("hide"))drawPickerMap()}
+function selectedMapMunFeature(){if(cfg.uf!=="RR"||!cfg.mun)return null;const q=normHead(cfg.mun);return RR_MUNI_GEO.features.find(f=>{const n=normHead(f.properties.nome);return n===q||n.startsWith(q+" ")||q.startsWith(n+" ")})||null}
+function syncMapWithMun(){const f=selectedMapMunFeature();if(f){mapUF="RR";const sel=$("mapUF");if(sel)sel.value="RR";mapMunFocus=true}else if(cfg.uf==="RR"){mapUF="RR";const sel=$("mapUF");if(sel)sel.value="RR";mapMunFocus=false;mapMunFocused="";resetMapView()}if(!$("map").classList.contains("hide"))renderMap()}
+function recentreMap(){if(selectedMapMunFeature()){mapUF="RR";$("mapUF").value="RR";mapMunFocus=true}else resetMapView();renderMap()}
 async function drawBirdMapOn(canvas,exportMode=false){
   const drawId=exportMode?mapDrawId:++mapDrawId;
   const width=exportMode?1600:Math.max(320,Math.round(canvas.clientWidth||800)),height=exportMode?900:Math.max(320,Math.round(canvas.clientHeight||420)),ratio=exportMode?1:Math.max(1,window.devicePixelRatio||1);
   canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);const ctx=canvas.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.fillStyle="#e2ece9";ctx.fillRect(0,0,width,height);
   const selected=mapUF&&mapUF!=="BR"?UF_GEO.find(s=>s.uf===mapUF):null,features=UF_GEO,b=selected?geometryBounds(selected):features.reduce((acc,f)=>{const x=geometryBounds(f);return{minX:Math.min(acc.minX,x.minX),minY:Math.min(acc.minY,x.minY),maxX:Math.max(acc.maxX,x.maxX),maxY:Math.max(acc.maxY,x.maxY)}},{minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity});
   const padX=(b.maxX-b.minX)*0.08,padY=(b.maxY-b.minY)*0.08,minX=b.minX-padX,maxX=b.maxX+padX,minY=b.minY-padY,maxY=b.maxY+padY,spanX=Math.max(.0001,maxX-minX),spanY=Math.max(.0001,maxY-minY),fit=Math.min((width-36)/(spanX*256),(height-68)/(spanY*256)),zoom=exportMode?1:Math.max(1,Math.min(12,mapView.zoom)),z=Math.max(2,Math.min(18,Math.ceil(Math.log2(Math.max(1,fit*zoom))))),worldSize=256*Math.pow(2,z),scale=fit*zoom/Math.pow(2,z),pixelScale=worldSize*scale,centerX=(minX+maxX)/2,centerY=(minY+maxY)/2,centerScreenY=(height-22)/2,panX=exportMode?0:mapView.panX,panY=exportMode?0:mapView.panY,dx=width/2-centerX*pixelScale+panX,dy=centerScreenY-centerY*pixelScale+panY;
+  const munFeature=mapUF==="RR"?selectedMapMunFeature():null;
+  if(!exportMode&&mapMunFocus&&munFeature){const mb=geometryBounds(munFeature),mSpanX=Math.max(.0001,mb.maxX-mb.minX),mSpanY=Math.max(.0001,mb.maxY-mb.minY),desired=Math.min((width-36)/(mSpanX*1.16),(height-68)/(mSpanY*1.16)),newZoom=Math.max(1,Math.min(9,desired/(256*fit))),newPixelScale=256*fit*newZoom;mapView={zoom:newZoom,panX:(centerX-(mb.minX+mb.maxX)/2)*newPixelScale,panY:(centerY-(mb.minY+mb.maxY)/2)*newPixelScale};mapMunFocus=false;mapMunFocused=munFeature.properties.nome;return drawBirdMapOn(canvas,exportMode)}
   const tileSize=256*scale,n=Math.pow(2,z),x0=Math.max(0,Math.floor((0-dx)/tileSize)),x1=Math.min(n-1,Math.floor((width-dx)/tileSize)),y0=Math.max(0,Math.floor((0-dy)/tileSize)),y1=Math.min(n-1,Math.floor((height-dy)/tileSize)),requests=[];
-  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)requests.push({x:tx,y:ty,p:tileImage(z,tx,ty)});
+  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){requests.push({x:tx,y:ty,p:tileImage(z,tx,ty)});if(showRoads)requests.push({x:tx,y:ty,roads:true,p:tileImage(z,tx,ty,true)})}
   const tilesReady=Promise.all(requests.map(t=>t.p)),hasTiles=await Promise.race([tilesReady.then(()=>true),new Promise(resolve=>setTimeout(()=>resolve(false),450))]);
   if(!hasTiles&&!exportMode)tilesReady.then(()=>{if(drawId===mapDrawId)renderMap()});
   if(!exportMode&&drawId!==mapDrawId)return;
   ctx.fillStyle="#cddfdc";ctx.fillRect(0,0,width,height);
-  for(const t of requests){const img=mapTileCache.get(`${z}/${t.x}/${t.y}`);if(img)try{ctx.drawImage(img,dx+t.x*tileSize,dy+t.y*tileSize,tileSize,tileSize)}catch(e){}}
+  for(const t of requests){if(t.roads)continue;const img=mapTileCache.get(`${z}/${t.x}/${t.y}`);if(img)try{ctx.drawImage(img,dx+t.x*tileSize,dy+t.y*tileSize,tileSize,tileSize)}catch(e){}}
+  if(showRoads)for(const t of requests){if(!t.roads)continue;const img=mapTileCache.get(`r/${z}/${t.x}/${t.y}`);if(img)try{ctx.drawImage(img,dx+t.x*tileSize,dy+t.y*tileSize,tileSize,tileSize)}catch(e){}}
   const project=(lon,lat)=>{const p=mapMercator(lon,lat);return{x:dx+p.x*pixelScale,y:dy+p.y*pixelScale}};
   for(const feature of features){ctx.beginPath();for(const poly of geometryPolygons(feature.geometry))for(const ring of poly){ring.forEach((c,i)=>{const p=project(c[0],c[1]);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)});ctx.closePath()}const isSelected=selected&&feature.uf===selected.uf;ctx.fillStyle=isSelected?"rgba(255,205,64,.36)":"rgba(18,53,57,.08)";try{ctx.fill("evenodd")}catch(e){ctx.fill()}ctx.strokeStyle=isSelected?"#ffcf46":"rgba(255,255,255,.88)";ctx.lineWidth=isSelected?2.2:1;ctx.stroke()}
   if(mapUF==="RR"){
-    for(const feature of RR_MUNI_GEO.features){ctx.beginPath();for(const poly of geometryPolygons(feature.geometry))for(const ring of poly){ring.forEach((c,i)=>{const p=project(c[0],c[1]);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)});ctx.closePath()}ctx.strokeStyle="rgba(255,244,192,.95)";ctx.lineWidth=exportMode?1.5:Math.max(1,1.15*Math.min(1.6,zoom));ctx.stroke();
-      if(!exportMode&&zoom>=2.8){const bb=geometryBounds(feature),p=project(mapInverseMercator((bb.minX+bb.maxX)/2,(bb.minY+bb.maxY)/2).lon,mapInverseMercator((bb.minX+bb.maxX)/2,(bb.minY+bb.maxY)/2).lat);ctx.font="10px system-ui,sans-serif";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.strokeText(feature.properties.nome,p.x,p.y);ctx.fillStyle="#fff9dd";ctx.fillText(feature.properties.nome,p.x,p.y);ctx.textAlign="left"}
+    for(const feature of RR_MUNI_GEO.features){const isMun=munFeature&&feature===munFeature;ctx.beginPath();for(const poly of geometryPolygons(feature.geometry))for(const ring of poly){ring.forEach((c,i)=>{const p=project(c[0],c[1]);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)});ctx.closePath()}if(isMun){ctx.fillStyle="rgba(255,205,64,.34)";try{ctx.fill("evenodd")}catch(e){ctx.fill()}}ctx.strokeStyle=isMun?"#ffcf46":"rgba(255,244,192,.95)";ctx.lineWidth=isMun?3:(exportMode?1.5:Math.max(1,1.15*Math.min(1.6,zoom)));ctx.stroke();
+      if(isMun||(!exportMode&&zoom>=2.8)){const bb=geometryBounds(feature),p=project(mapInverseMercator((bb.minX+bb.maxX)/2,(bb.minY+bb.maxY)/2).lon,mapInverseMercator((bb.minX+bb.maxX)/2,(bb.minY+bb.maxY)/2).lat);ctx.font="10px system-ui,sans-serif";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.strokeText(feature.properties.nome,p.x,p.y);ctx.fillStyle="#fff9dd";ctx.fillText(feature.properties.nome,p.x,p.y);ctx.textAlign="left"}
     }
   }
   const rows=filteredMapRows(true);ctx.font="12px system-ui, sans-serif";rows.forEach((r,i)=>{const p=project(+r.lon,+r.lat);if(p.x<-8||p.y<-8||p.x>width+8||p.y>height+8)return;ctx.beginPath();ctx.arc(p.x,p.y,exportMode?5:4,0,Math.PI*2);ctx.fillStyle="#ef553f";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#fff";ctx.stroke();if(exportMode&&i<80){ctx.fillStyle="#182a2d";ctx.fillText(String(r.obs.sp||"Ave"),p.x+7,p.y-6)}});
-  const title=selected?`${selected.nome} (${selected.uf})`:"Brasil · todos os estados";ctx.fillStyle="rgba(255,255,255,.9)";ctx.fillRect(12,12,Math.min(width-24,320),36);ctx.fillStyle="#172d2d";ctx.font="bold 15px system-ui, sans-serif";ctx.fillText(title,22,35);ctx.fillStyle="rgba(255,255,255,.88)";ctx.fillRect(10,height-28,Math.min(width-20,420),20);ctx.fillStyle="#182a2d";ctx.font="10px system-ui, sans-serif";ctx.fillText(`Imagem: Esri World Imagery · Limites ${mapUF==="RR"?"municipais e estaduais":"estaduais"}: IBGE`,16,height-14);
+  const title=munFeature?`${munFeature.properties.nome} · Roraima (RR)`:selected?`${selected.nome} (${selected.uf})`:"Brasil · todos os estados";ctx.fillStyle="rgba(255,255,255,.9)";ctx.fillRect(12,12,Math.min(width-24,320),36);ctx.fillStyle="#172d2d";ctx.font="bold 15px system-ui, sans-serif";ctx.fillText(title,22,35);ctx.fillStyle="rgba(255,255,255,.88)";ctx.fillRect(10,height-28,Math.min(width-20,560),20);ctx.fillStyle="#182a2d";ctx.font="10px system-ui, sans-serif";ctx.fillText(`Imagem: Esri World Imagery${showRoads?" · Estradas: Esri":""} · Limites ${mapUF==="RR"?"municipais e estaduais":"estaduais"}: IBGE`,16,height-14);
   if(!exportMode)mapTransform={width,height,z,worldSize,scale,pixelScale,dx,dy,centerX,centerY,centerScreenY,fit};
 }
 function renderMapAudio(rows){
@@ -888,8 +899,8 @@ function init(){
   updateSpeciesUI();
   $("uf").innerHTML=UFS.map(u=>`<option${u===cfg.uf?" selected":""}>${u}</option>`).join("");
   $("mun").value=cfg.mun;muns();
-  $("uf").onchange=()=>{cfg.uf=$("uf").value;sv("bd_cfg",cfg);muns();renderMig();renderRes()};
-  $("mun").onchange=()=>{cfg.mun=$("mun").value.trim();sv("bd_cfg",cfg);renderRes();renderCatalog()};
+  $("uf").onchange=()=>{cfg.uf=$("uf").value;sv("bd_cfg",cfg);muns();renderMig();renderRes();syncMapWithMun()};
+  $("mun").onchange=()=>{cfg.mun=$("mun").value.trim();sv("bd_cfg",cfg);renderRes();renderCatalog();syncMapWithMun()};
   $("mapUF").innerHTML='<option value="BR">Brasil</option>'+UF_GEO.map(s=>`<option value="${s.uf}">${esc(s.nome)} (${s.uf})</option>`).join("");$("mapUF").value=mapUF;
   const mapCanvas=$("mapCanvas");mapCanvas.addEventListener("click",handleMapClick);mapCanvas.addEventListener("pointerdown",beginMapPan);mapCanvas.addEventListener("pointermove",moveMapPan);mapCanvas.addEventListener("pointerup",endMapPan);mapCanvas.addEventListener("pointercancel",endMapPan);mapCanvas.addEventListener("wheel",handleMapWheel,{passive:false});window.addEventListener("resize",()=>{if(!$(`map`).classList.contains(`hide`))renderMap()});
   $("d").value=hoje();$("q-date").value=hoje();$("q-time").value=new Date().toTimeString().slice(0,5);photoReady=initPhotoDB().catch(e=>{mediaInitError=e;console.warn("Falha ao abrir o banco de mídia:",e);return null});
@@ -900,7 +911,7 @@ function init(){
   renderSug();render();renderMig();renderRes();
 }
 function muns(){$("muns").innerHTML=cfg.uf==="RR"?RR.map(m=>`<option value="${m}">`).join(""):""}
-function tab(t){["ag","mi","re","li","map","eb"].forEach(x=>{$(x).classList.toggle("hide",x!==t);$("t-"+x).classList.toggle("on",x===t)});if(t==="map")renderMap();if(t==="eb")renderDeviceSummary()}
+function tab(t){["ag","mi","re","li","map","eb"].forEach(x=>{$(x).classList.toggle("hide",x!==t);$("t-"+x).classList.toggle("on",x===t)});if(t==="map"){const f=selectedMapMunFeature();if(f&&(mapUF!=="RR"||mapMunFocused!==f.properties.nome)){mapUF="RR";$("mapUF").value="RR";mapMunFocus=true}renderMap()}if(t==="eb")renderDeviceSummary()}
 function tipoChg(){$("cli").classList.toggle("hide",$("tipo").value!=="Cliente")}
 function mesAves(m){return{ida:AVES.filter(a=>a[3].includes(m)),volta:AVES.filter(a=>a[4].includes(m))}}
 function renderSug(){
