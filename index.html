@@ -305,7 +305,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.5.11</span> · Roraima<br>© 2026 Joeldson Habert · Guia de observação de aves em Normandia — <a href="https://www.instagram.com/normandiabirdingexperts" target="_blank" rel="noopener">@normandiabirdingexperts</a><br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.5.13</span> · Roraima<br>© 2026 Joeldson Habert · Guia de observação de aves em Normandia — <a href="https://www.instagram.com/normandiabirdingexperts" target="_blank" rel="noopener">@normandiabirdingexperts</a><br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button></footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""></div>
 
@@ -504,7 +504,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
     <div class="tip">Só o catálogo de espécies sincroniza. Suas saídas, registros, fotos e áudios nunca saem do seu aparelho — compartilhar o link do app compartilha só o aplicativo, não os seus dados.</div>
 
     <h3>14. Rodapé e doação Pix</h3>
-    <p>No rodapé aparece a <b>versão do app</b> (ex.: “Passarinhadas · Versão 1.5.12 · Roraima”) — confira esse número quando quiser saber se o celular já está com a versão nova. O <b>@normandiabirdingexperts</b> abre o Instagram.</p>
+    <p>No rodapé aparece a <b>versão do app</b> (ex.: “Passarinhadas · Versão 1.5.13 · Roraima”) — confira esse número quando quiser saber se o celular já está com a versão nova. O <b>@normandiabirdingexperts</b> abre o Instagram.</p>
     <p>O app é gratuito. Quem quiser apoiar toca em <b>“❤️ Apoie o Passarinhadas — doe via Pix”</b>: abre o <b>QR code</b> para escanear no app do banco, ou use <b>“Copiar chave Pix”</b> / <b>“Copiar código Pix”</b> (copia e cola). O valor é escolhido na hora de pagar.</p>
 
     <h3>15. Situações e dicas</h3>
@@ -524,7 +524,8 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.5.12";
+const APP_VERSION="1.5.13";
+document.getElementById("app-version").textContent=APP_VERSION;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const RR=["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"];
