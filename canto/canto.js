@@ -660,11 +660,34 @@
       } catch { resolve(null); }
     }));
   }
-  const fotoBlobGuardado = url => idbReq('readonly', st => st.get(url))
-    .then(v => (v && v.blob && v.blob.size > 0) ? v.blob : null).catch(() => null);
-  const guardarFotoBlob = (url, blob) =>
-    idbReq('readwrite', st => st.put({ blob, ts: Date.now() }, url))
-      .then(() => fotoBlobGuardado(url)).then(b => !!b).catch(() => false);
+  /* 1.6.5 (print iPhone 2027-01-02, 207 falhas): o Safari nao guarda
+     Blob no IndexedDB de forma confiavel — a escrita falhava e TODA
+     foto remota contava como falha, ate Wikimedia com CORS. Guarda
+     ArrayBuffer + tipo e remonta o Blob na leitura. Registro antigo
+     com blob continua legivel onde funcionava (Android). */
+  const fotoRegistro = url => idbReq('readonly', st => st.get(url)).catch(() => null);
+  const fotoBlobGuardado = url => fotoRegistro(url).then(v => {
+    if (!v) return null;
+    if (v.buf && v.buf.byteLength > 0) return new Blob([v.buf], { type: v.tipo || 'image/jpeg' });
+    if (v.blob && v.blob.size > 0) return v.blob;
+    return null;
+  }).catch(() => null);
+  const guardarFotoBlob = async (url, blob) => {
+    try {
+      const buf = await blob.arrayBuffer();
+      if (!buf || !buf.byteLength) return false;
+      await idbReq('readwrite', st => st.put({ buf, tipo: blob.type || 'image/jpeg', ts: Date.now() }, url));
+      const volta = await fotoBlobGuardado(url);
+      return !!volta && volta.size === buf.byteLength;
+    } catch { return false; }
+  };
+  /* Foto sem CORS (WikiAves): nao vira blob. Fica opaca no Cache
+     Storage, servida pelo service worker ao <img> offline, e este
+     marcador prova que ela foi validada abrindo de verdade antes de
+     guardar (opaca sem marcador pode ser erro 403 cacheado). */
+  const guardarMarcadorOpaca = url =>
+    idbReq('readwrite', st => st.put({ opaca: true, ts: Date.now() }, url))
+      .then(() => fotoRegistro(url)).then(v => !!(v && v.opaca)).catch(() => false);
   const fotoObjectUrls = new Map();
   async function fotoUrlExibicao(url) {
     if (!url || url.startsWith('data:') || url.startsWith('blob:')) return url;
@@ -710,16 +733,18 @@
           await cache.delete(f.url, { ignoreVary: true }).catch(() => {});
           continue;
         }
-        /* Migra para o IndexedDB se a resposta for legivel de verdade;
-           opaca no iOS nao prova nada (era o retangulo bege): nao conta,
-           baixa de novo e guarda como blob. Fora do iOS, opaca valida
-           pelo <img> continua contando (comportamento Android). */
+        /* Migra para o IndexedDB se a resposta for legivel de verdade.
+           Opaca (WikiAves sem CORS) so conta com o marcador de validacao
+           da 1.6.5 — opaca antiga sem marcador pode ser 403 cacheado
+           (era o retangulo bege): nao conta, baixa e valida de novo. */
         let migrou = false;
         try {
           const blob = await hit.clone().blob();
           if (blob && blob.size > 0) migrou = await guardarFotoBlob(f.url, blob);
         } catch { /* opaca/ilegivel */ }
-        if (migrou || (hit.type !== 'opaque') || !ehIOS) guardadas.add(f.url);
+        if (migrou || hit.type !== 'opaque') { guardadas.add(f.url); continue; }
+        const reg = await fotoRegistro(f.url);
+        if (reg && reg.opaca) guardadas.add(f.url);
       }
     } catch { /* sem cache: conta zero */ }
     return guardadas;
@@ -801,36 +826,44 @@
       });
     }
     async function baixarFoto(f) {
+      /* So IndexedDB (ArrayBuffer): duplicar no Cache Storage so gastava
+         a cota do Safari e ajudava a despejar o resto. */
       const guardar = async res => {
         const blob = await res.blob();
         if (!blob || !blob.size) return false;
-        if (cache) { try { await cache.put(f.url, new Response(blob, { headers: { 'content-type': blob.type || 'image/jpeg' } })); } catch {} }
         return guardarFotoBlob(f.url, blob);
       };
-      try {
-        const res = await fetch(f.url, { mode: 'cors', signal: fotosAbort.signal });
+      const tentarCors = async url => {
+        const res = await fetch(url, { mode: 'cors', signal: fotosAbort.signal });
         const tipo = res.headers.get('content-type') || '';
-        if (res.ok && tipo.startsWith('image/')) return guardar(res);
-        throw new Error('sem imagem cors');
-      } catch (err) {
-        if (fotosAbort.signal.aborted) throw err;
-        /* Sem CORS (WikiAves/S3): tenta o proxy de imagens weserv, que
-           responde com CORS e permite guardar o blob de verdade. */
-        try {
-          const proxy = 'https://images.weserv.nl/?url=' +
-            encodeURIComponent(f.url.replace(/^https?:\/\//, '')) + '&w=330';
-          const res = await fetch(proxy, { mode: 'cors', signal: fotosAbort.signal });
-          const tipo = res.headers.get('content-type') || '';
-          if (res.ok && tipo.startsWith('image/')) return guardar(res);
-        } catch (e2) { if (fotosAbort.signal.aborted) throw e2; }
-        /* Ultimo recurso (Android): valida pelo <img> e guarda opaca.
-           No iOS opaca nao conta: melhor faltar e tentar de novo. */
-        if (ehIOS) return false;
-        if (!(await imagemAbre(f.url))) return false;
-        const res = await fetch(f.url, { mode: 'no-cors', signal: fotosAbort.signal });
-        if (cache) await cache.put(f.url, res.clone());
-        return !cache || !!(await cache.match(f.url, { ignoreVary: true }).catch(() => null));
+        if (!res.ok || !tipo.startsWith('image/')) throw new Error('sem imagem cors');
+        if (!(await guardar(res))) throw new Error('nao guardou');
+        return true;
+      };
+      /* 1) Direto com CORS (Wikimedia libera): 2 tentativas. */
+      for (let i = 0; i < 2; i++) {
+        try { return await tentarCors(f.url); }
+        catch (err) { if (fotosAbort.signal.aborted) throw err; }
       }
+      /* 2) Proxy weserv (CORS): funciona para algumas fontes; para o
+         WikiAves ele e bloqueado na origem (404 conferido 2027-01-02),
+         entao nao e o caminho principal de la. */
+      try {
+        const proxy = 'https://images.weserv.nl/?url=' +
+          encodeURIComponent(f.url.replace(/^https?:\/\//, '')) + '&w=330';
+        return await tentarCors(proxy);
+      } catch (err) { if (fotosAbort.signal.aborted) throw err; }
+      /* 3) Sem CORS (WikiAves): valida abrindo num <img> de verdade
+         (403 nao passa), guarda opaca no Cache Storage para o service
+         worker servir ao <img> offline e marca a validacao. Vale no
+         iOS e no Android. */
+      if (!cache) return false;
+      if (!(await imagemAbre(f.url))) return false;
+      const res = await fetch(f.url, { mode: 'no-cors', signal: fotosAbort.signal });
+      await cache.put(f.url, res.clone());
+      const hit = await cache.match(f.url, { ignoreVary: true }).catch(() => null);
+      if (!hit) return false;
+      return guardarMarcadorOpaca(f.url);
     }
     async function trabalhador() {
       while (proxima < faltam.length && !fotosAbort.signal.aborted) {

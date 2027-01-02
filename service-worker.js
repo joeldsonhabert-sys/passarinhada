@@ -1,5 +1,5 @@
-// Passarinhadas - Service Worker v49 (versão 1.6.4: fotos de Marcelo Camacho)
-const CACHE = 'passarinhadas-v49';
+// Passarinhadas - Service Worker v50 (versão 1.6.5: fotos offline no iPhone)
+const CACHE = 'passarinhadas-v50';
 const FOTOS = 'passarinhadas-canto-fotos-v2';
 const KEEP = [CACHE, 'passarinhadas-canto-modelos-v1', FOTOS];
 const CORE = ['./', './index.html', './manifest.json', './canto/canto-core.js','./canto/fotos.js','./canto/fotos-novas.js','./canto/fotos-marcelo.js','./fotos-migracao.js','./canto/canto.js','./canto/canto-worker.js','./cadastro.js','./sugestoes.js'];
