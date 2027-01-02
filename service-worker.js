@@ -1,5 +1,5 @@
 // Passarinhadas - Service Worker v45 (versão 1.6.0: identificador pelo canto, foto na Migração, cadastro)
-const CACHE = 'passarinhadas-v45';
+const CACHE = 'passarinhadas-v46';
 const FOTOS = 'passarinhadas-canto-fotos-v2';
 const KEEP = [CACHE, 'passarinhadas-canto-modelos-v1', FOTOS];
 const CORE = ['./', './index.html', './manifest.json', './canto/canto-core.js','./canto/fotos.js','./canto/fotos-novas.js','./canto/canto.js','./canto/canto-worker.js','./cadastro.js','./sugestoes.js'];
