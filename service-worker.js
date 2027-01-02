@@ -1,5 +1,5 @@
-// Passarinhadas - Service Worker v47 (versão 1.6.2: caminho iPhone/Safari)
-const CACHE = 'passarinhadas-v47';
+// Passarinhadas - Service Worker v48 (versão 1.6.3: fotos offline no IndexedDB p/ Safari)
+const CACHE = 'passarinhadas-v48';
 const FOTOS = 'passarinhadas-canto-fotos-v2';
 const KEEP = [CACHE, 'passarinhadas-canto-modelos-v1', FOTOS];
 const CORE = ['./', './index.html', './manifest.json', './canto/canto-core.js','./canto/fotos.js','./canto/fotos-novas.js','./canto/canto.js','./canto/canto-worker.js','./cadastro.js','./sugestoes.js'];

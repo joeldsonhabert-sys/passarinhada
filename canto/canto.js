@@ -531,7 +531,7 @@
       'onclick="cantoFotoAmpliar(this)" ' +
       'style="padding:0;border:0;background:none;cursor:zoom-in;display:block">' +
       '<span style="display:block;width:96px;height:72px;border-radius:8px;background:var(--line,#ddd);overflow:hidden">' +
-      '<img src="' + esc(f[0]) + '" alt="' + esc(nome) + '" loading="lazy" ' +
+      '<img data-fu="' + esc(f[0]) + '" src="' + esc(f[0]) + '" alt="' + esc(nome) + '" loading="lazy" ' +
       'style="width:96px;height:72px;object-fit:cover;display:block" ' +
       'onerror="this.style.display=\'none\'"></span></button>' +
       '<div style="font-size:9px;line-height:1.25;opacity:.75;margin-top:2px">' +
@@ -550,6 +550,7 @@
     cantoFotoFechar();
     const url = btn.dataset.u || '';
     const grande = url.replace('/330px-', '/800px-');
+    fotoUrlExibicao(url).then(ou => { if (ou) btn.dataset.blob = ou; }).catch(() => {});
     const ov = document.createElement('div');
     ov.id = 'canto-foto-overlay';
     ov.setAttribute('role', 'dialog');
@@ -569,7 +570,10 @@
       '<div style="font-size:12px;opacity:.85;margin-top:3px">' + esc(btn.dataset.c || '') + '</div>' +
       '<div style="font-size:12px;opacity:.7;margin-top:6px">Toque fora da foto para voltar à lista — a escuta continua.</div></div>';
     const img = ov.querySelector('img');
-    img.onerror = () => { if (img.src !== url) img.src = url; };
+    img.onerror = () => {
+      fotoUrlExibicao(url).then(ou => { img.onerror = null; img.src = ou || url; })
+        .catch(() => { img.onerror = null; img.src = url; });
+    };
     img.src = grande;
     ov.addEventListener('click', e => { if (e.target === ov) cantoFotoFechar(); });
     document.body.appendChild(ov);
@@ -621,12 +625,80 @@
       totalBytes: fotos.reduce((s, f) => s + f.bytes, 0) };
   }
 
+
+  /* Fotos offline robustas (1.6.3, teste iPhone 2027-01-02): o Cache
+     Storage do Safari despeja/nao entrega parte das fotos mesmo com o
+     contador dizendo guardadas (retangulo bege em modo aviao, inclusive
+     Wikimedia). Agora a foto baixada vira blob no IndexedDB e a tela
+     exibe via object URL; so conta como guardada o blob que realmente
+     le de volta com tamanho > 0. Cache antigo e migrado quando a
+     resposta e legivel; o resto baixa de novo. */
+  const FOTOS_DB = 'passarinhadas-fotos-offline';
+  const ehIOS = /iP(hone|ad|od)/.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let fotosDbPromise = null;
+  function fotosDb() {
+    if (!('indexedDB' in window)) return Promise.resolve(null);
+    if (!fotosDbPromise) fotosDbPromise = new Promise(resolve => {
+      try {
+        const req = indexedDB.open(FOTOS_DB, 1);
+        req.onupgradeneeded = () => { req.result.createObjectStore('fotos'); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch { resolve(null); }
+    });
+    return fotosDbPromise;
+  }
+  function idbReq(modo, fn) {
+    return fotosDb().then(db => !db ? null : new Promise(resolve => {
+      try {
+        const tx = db.transaction('fotos', modo);
+        const req = fn(tx.objectStore('fotos'));
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+        tx.onerror = () => resolve(null);
+      } catch { resolve(null); }
+    }));
+  }
+  const fotoBlobGuardado = url => idbReq('readonly', st => st.get(url))
+    .then(v => (v && v.blob && v.blob.size > 0) ? v.blob : null).catch(() => null);
+  const guardarFotoBlob = (url, blob) =>
+    idbReq('readwrite', st => st.put({ blob, ts: Date.now() }, url))
+      .then(() => fotoBlobGuardado(url)).then(b => !!b).catch(() => false);
+  const fotoObjectUrls = new Map();
+  async function fotoUrlExibicao(url) {
+    if (!url || url.startsWith('data:') || url.startsWith('blob:')) return url;
+    if (fotoObjectUrls.has(url)) return fotoObjectUrls.get(url);
+    const blob = await fotoBlobGuardado(url);
+    if (!blob) return null;
+    const ou = URL.createObjectURL(blob);
+    fotoObjectUrls.set(url, ou);
+    return ou;
+  }
+  /* Troca o src das miniaturas ja renderizadas pelo blob guardado. */
+  function hidratarFotos(raiz) {
+    (raiz || document).querySelectorAll('img[data-fu]').forEach(img => {
+      const url = img.getAttribute('data-fu');
+      fotoUrlExibicao(url).then(ou => {
+        if (ou && img.getAttribute('data-fu') === url) {
+          img.style.display = 'block'; img.src = ou;
+        }
+      }).catch(() => {});
+    });
+  }
+  window.cantoHidratarFotos = hidratarFotos;
+  window.cantoFotoUrlExibicao = fotoUrlExibicao;
+
   async function fotosGuardadas(fotos) {
     const guardadas = new Set();
-    if (!('caches' in window)) return guardadas;
+    if (!('caches' in window)) {
+      for (const f of fotos) if (await fotoBlobGuardado(f.url)) guardadas.add(f.url);
+      return guardadas;
+    }
     try {
       const cache = await caches.open(FOTOS_CACHE);
       for (const f of fotos) {
+        if (await fotoBlobGuardado(f.url)) { guardadas.add(f.url); continue; }
         /* ignoreVary: a foto guardada pelo download precisa casar com o
            pedido da <img> na exibicao, mesmo se o servidor responder
            Vary: Origin. Resposta visivel quebrada (nao-ok ou nao-imagem)
@@ -638,7 +710,16 @@
           await cache.delete(f.url, { ignoreVary: true }).catch(() => {});
           continue;
         }
-        guardadas.add(f.url);
+        /* Migra para o IndexedDB se a resposta for legivel de verdade;
+           opaca no iOS nao prova nada (era o retangulo bege): nao conta,
+           baixa de novo e guarda como blob. Fora do iOS, opaca valida
+           pelo <img> continua contando (comportamento Android). */
+        let migrou = false;
+        try {
+          const blob = await hit.clone().blob();
+          if (blob && blob.size > 0) migrou = await guardarFotoBlob(f.url, blob);
+        } catch { /* opaca/ilegivel */ }
+        if (migrou || (hit.type !== 'opaque') || !ehIOS) guardadas.add(f.url);
       }
     } catch { /* sem cache: conta zero */ }
     return guardadas;
@@ -720,17 +801,31 @@
       });
     }
     async function baixarFoto(f) {
+      const guardar = async res => {
+        const blob = await res.blob();
+        if (!blob || !blob.size) return false;
+        if (cache) { try { await cache.put(f.url, new Response(blob, { headers: { 'content-type': blob.type || 'image/jpeg' } })); } catch {} }
+        return guardarFotoBlob(f.url, blob);
+      };
       try {
         const res = await fetch(f.url, { mode: 'cors', signal: fotosAbort.signal });
         const tipo = res.headers.get('content-type') || '';
-        if (res.ok && tipo.startsWith('image/')) {
-          if (cache) await cache.put(f.url, res.clone());
-          return !cache || !!(await cache.match(f.url, { ignoreVary: true }).catch(() => null));
-        }
-        return false; /* servidor respondeu, mas nao e imagem: nao guarda */
+        if (res.ok && tipo.startsWith('image/')) return guardar(res);
+        throw new Error('sem imagem cors');
       } catch (err) {
         if (fotosAbort.signal.aborted) throw err;
-        /* Sem CORS: valida pela imagem e guarda a resposta opaca. */
+        /* Sem CORS (WikiAves/S3): tenta o proxy de imagens weserv, que
+           responde com CORS e permite guardar o blob de verdade. */
+        try {
+          const proxy = 'https://images.weserv.nl/?url=' +
+            encodeURIComponent(f.url.replace(/^https?:\/\//, '')) + '&w=330';
+          const res = await fetch(proxy, { mode: 'cors', signal: fotosAbort.signal });
+          const tipo = res.headers.get('content-type') || '';
+          if (res.ok && tipo.startsWith('image/')) return guardar(res);
+        } catch (e2) { if (fotosAbort.signal.aborted) throw e2; }
+        /* Ultimo recurso (Android): valida pelo <img> e guarda opaca.
+           No iOS opaca nao conta: melhor faltar e tentar de novo. */
+        if (ehIOS) return false;
         if (!(await imagemAbre(f.url))) return false;
         const res = await fetch(f.url, { mode: 'no-cors', signal: fotosAbort.signal });
         if (cache) await cache.put(f.url, res.clone());
@@ -768,7 +863,8 @@
     renderSuggestions();
   };
 
-  function renderSuggestions() {
+  function renderSuggestions() { renderSuggestionsInterno(); hidratarFotos($('canto-results')); }
+  function renderSuggestionsInterno() {
     const box = $('canto-results');
     if (!box) return;
     const mun = currentMun();
