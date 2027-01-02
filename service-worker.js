@@ -1,8 +1,8 @@
-// Passarinhadas - Service Worker v48 (versão 1.6.3: fotos offline no IndexedDB p/ Safari)
-const CACHE = 'passarinhadas-v48';
+// Passarinhadas - Service Worker v49 (versão 1.6.4: fotos de Marcelo Camacho)
+const CACHE = 'passarinhadas-v49';
 const FOTOS = 'passarinhadas-canto-fotos-v2';
 const KEEP = [CACHE, 'passarinhadas-canto-modelos-v1', FOTOS];
-const CORE = ['./', './index.html', './manifest.json', './canto/canto-core.js','./canto/fotos.js','./canto/fotos-novas.js','./canto/canto.js','./canto/canto-worker.js','./cadastro.js','./sugestoes.js'];
+const CORE = ['./', './index.html', './manifest.json', './canto/canto-core.js','./canto/fotos.js','./canto/fotos-novas.js','./canto/fotos-marcelo.js','./fotos-migracao.js','./canto/canto.js','./canto/canto-worker.js','./cadastro.js','./sugestoes.js'];
 const ORT_RUNTIME = [
   'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.wasm.min.mjs',
   'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort-wasm-simd-threaded.mjs',
@@ -29,7 +29,7 @@ self.addEventListener('fetch', (e) => {
   }
   if (e.request.method !== 'GET') return;
   const ehFoto = /(^|\.)wikimedia\.org$/.test(url.hostname) ||
-    url.hostname === 's3.amazonaws.com';
+    url.hostname === 's3.amazonaws.com' || url.hostname === 'media.wikiaves.com.br';
   const destino = ehFoto ? FOTOS : CACHE;
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true, ignoreVary: true }).then((cached) => cached || fetch(e.request).then((res) => {
