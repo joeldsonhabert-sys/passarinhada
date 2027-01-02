@@ -9,7 +9,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Passarinhadas">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="167x167" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="152x152" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="120x120" href="./icons/icon-192.png">
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
 <style>
 :root{--bg:#fbf9f5;--card:#fff;--tx:#2d3825;--mut:#724f34;--line:#e9dec9;--pri:#53683f;--ptx:#fff;--acc:#ba8e56;--soft:#f5f0e6;--ok:#2f7d4f;--bad:#b3392f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -26,6 +30,7 @@ h2{font:700 16px Georgia,serif;margin:0 0 10px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
 label{display:block;font-size:12px;font-weight:600;margin:8px 0 3px}
 input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+@media(pointer:coarse){input,select,textarea{font-size:16px}}
 button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--tx);padding:8px 12px}
 .pri{background:var(--pri);color:var(--ptx);border-color:var(--pri);font-weight:600}
 .tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1;font-weight:600;padding:8px 4px;font-size:13px}.tabs .on{background:var(--pri);color:var(--ptx)}
@@ -318,7 +323,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
 </section>
 </div>
 
-<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.6.1</span> · Roraima<br>© 2026 Joeldson Habert · Guia de observação de aves em Normandia — <a href="https://www.instagram.com/normandiabirdingexperts" target="_blank" rel="noopener">@normandiabirdingexperts</a><br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button><br><button type="button" class="donate-link" onclick="window.PassarinhadasCadastro&&PassarinhadasCadastro.abrir()">Cadastro de uso</button><br><button type="button" class="donate-link" onclick="window.PassarinhadasSugestoes&&PassarinhadasSugestoes.abrir()">Reclamação ou sugestão</button></footer>
+<footer class="app-footer">Passarinhadas · Versão <span id="app-version">1.6.2</span> · Roraima<br>© 2026 Joeldson Habert · Guia de observação de aves em Normandia — <a href="https://www.instagram.com/normandiabirdingexperts" target="_blank" rel="noopener">@normandiabirdingexperts</a><br><button type="button" class="donate-link" onclick="openDonate()">❤️ Apoie o Passarinhadas — doe via Pix</button><br><button type="button" class="donate-link" onclick="window.PassarinhadasCadastro&&PassarinhadasCadastro.abrir()">Cadastro de uso</button><br><button type="button" class="donate-link" onclick="window.PassarinhadasSugestoes&&PassarinhadasSugestoes.abrir()">Reclamação ou sugestão</button></footer>
 
 <div id="lb" class="hide" onclick="closeZoom()" role="dialog" aria-label="Foto ampliada"><img id="lbi" alt=""><div id="lb-cap"></div></div>
 
@@ -586,7 +591,7 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
     <div class="tip">Só o catálogo de espécies sincroniza. Suas saídas, registros, fotos e áudios nunca saem do seu aparelho — compartilhar o link do app compartilha só o aplicativo, não os seus dados.</div>
 
     <h3>15. Cadastro, sugestões, rodapé e doação Pix</h3>
-    <p>No rodapé aparece a <b>versão do app</b> (ex.: “Passarinhadas · Versão 1.6.1 · Roraima”) — confira esse número quando quiser saber se o celular já está com a versão nova. O <b>@normandiabirdingexperts</b> abre o Instagram.</p>
+    <p>No rodapé aparece a <b>versão do app</b> (ex.: “Passarinhadas · Versão 1.6.2 · Roraima”) — confira esse número quando quiser saber se o celular já está com a versão nova. O <b>@normandiabirdingexperts</b> abre o Instagram.</p>
     <p><b>“Cadastro de uso”</b> — abre o cadastro obrigatório (nome, cidade, estado e e-mail, sem senha) para conferir ou corrigir. Ele aparece sozinho na primeira abertura e só fecha depois de salvar completo.</p>
     <p><b>“Reclamação ou sugestão”</b> — achou um problema ou teve uma ideia para melhorar o app? Toque, escolha <b>Sugestão</b> ou <b>Reclamação</b>, escreva a mensagem e toque em <b>Enviar</b>. Sem internet, a mensagem fica guardada no aparelho e é enviada quando a internet voltar.</p>
     <p>O app é gratuito. Quem quiser apoiar toca em <b>“❤️ Apoie o Passarinhadas — doe via Pix”</b>: abre o <b>QR code</b> para escanear no app do banco, ou use <b>“Copiar chave Pix”</b> / <b>“Copiar código Pix”</b> (copia e cola). O valor é escolhido na hora de pagar.</p>
@@ -604,13 +609,23 @@ a.btn{border:1px solid var(--line);border-radius:10px;background:var(--soft);col
       <li><b>Compartilhar o app:</b> mande o link do Passarinhadas para quem quiser. Cada pessoa começa com o app vazio no próprio aparelho — seus registros não vão junto, e o que ela registrar fica só no aparelho dela. O que é comum a todos é o catálogo de espécies sincronizado.</li>
       <li><b>Ave que você viu não está no catálogo:</b> registre pelo nome mesmo assim (digitando manualmente) e, se quiser, cadastre a espécie em “Contribuir para o catálogo” para ela entrar na lista de todos.</li>
     </ul>
+    <h3>17. No iPhone</h3>
+    <ol>
+      <li>Abra o link do Passarinhadas no <b>Safari</b> (precisa ser o Safari para instalar).</li>
+      <li>Toque em <b>Compartilhar</b> (o quadrado com seta para cima) e depois em <b>“Adicionar à Tela de Início”</b>. Confirme em <b>Adicionar</b>.</li>
+      <li>Abra sempre pelo <b>ícone novo</b> na tela de início — assim ele abre em tela cheia, como aplicativo, e os dados ficam guardados nele.</li>
+      <li>Quando o iPhone pedir, toque em <b>Permitir</b> para <b>localização</b> (GPS e município do identificador) e para <b>microfone</b> (identificar pelo canto e gravar). Se negar sem querer: Ajustes → Safari → Localização/Microfone, ou Ajustes → Privacidade e Segurança.</li>
+      <li>No <b>Wi-Fi</b>, antes de sair: baixe o <b>pacote de identificação</b> e as <b>fotos do município</b> dentro do identificador (seção 5). Depois disso, funciona sem internet no campo.</li>
+      <li>Não apague o ícone nem limpe os dados do Safari para “atualizar”: os registros ficam no aparelho. Para atualizar, abra pelo ícone com internet e confira a versão no rodapé.</li>
+    </ol>
     <p>Boas passarinhadas! 🐦</p>
     <div class="acts"><button type="button" class="pri" onclick="closeHelp()">Fechar</button></div>
   </div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VERSION="1.6.1";
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+const APP_VERSION="1.6.2";
 document.getElementById("app-version").textContent=APP_VERSION;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
